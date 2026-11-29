@@ -8796,9 +8796,9 @@ stock Entry_Find(playerid)
 		new Float:px, Float:py, Float:pz;
 		GetPlayerPos(playerid, px, py, pz);
 		new Float:ddx = px - g_Entries[e][enOX], Float:ddy = py - g_Entries[e][enOY], Float:ddz = pz - g_Entries[e][enOZ];
-		if (ddx * ddx + ddy * ddy <= 2.5 * 2.5 && ddz > -3.0 && ddz < 4.0 && GetPlayerInterior(playerid) == 0) return e + 1;
+		if (ddx * ddx + ddy * ddy <= 2.5 * 2.5 && ddz > -3.0 && ddz < 4.0) return e + 1;
 		ddx = px - g_Entries[e][enIX]; ddy = py - g_Entries[e][enIY]; ddz = pz - g_Entries[e][enIZ];
-		if (ddx * ddx + ddy * ddy <= 2.5 * 2.5 && ddz > -3.0 && ddz < 4.0 && GetPlayerInterior(playerid) == g_Entries[e][enInt]) return -(e + 1);
+		if (ddx * ddx + ddy * ddy <= 2.5 * 2.5 && ddz > -3.0 && ddz < 4.0) return -(e + 1);
 	}
 	return 0;
 }

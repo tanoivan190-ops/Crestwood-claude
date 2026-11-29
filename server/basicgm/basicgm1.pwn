@@ -1556,6 +1556,8 @@ stock Interact_OnCommand(playerid, const cmdtext[])
 
 new g_LgOn[MAX_PLAYERS];   // [v56] (scene de connexion du V30 : jamais active ici, garde pour Cw46.inc)
 new g_CwFirstSp[MAX_PLAYERS];
+#define SPAWN_DIALOG   9777
+new g_SpawnMenu[MAX_PLAYERS];   // 1 = menu de lieu d'apparition ouvert
 new g_CwDied[MAX_PLAYERS];     // 1 = le joueur est mort (hors arene/evenement) : prochain spawn a l'hopital
 new g_CwHospSp[MAX_PLAYERS];   // 1 = prochain spawn a l'hopital (pose par Cw_ToHospital)
 new Float:g_TpHp[MAX_PLAYERS];
@@ -8143,6 +8145,15 @@ stock Job_OnCommand(playerid, const cmdtext[])
 		format(m, sizeof m, "Position : %.2f, %.2f, %.2f  angle %.1f  (interieur %d, monde %d)", x, y, z, a, GetPlayerInterior(playerid), GetPlayerVirtualWorld(playerid));
 		Job_Msg(playerid, JOB_COL_INFO, m);
 		printf("[POSITION] %s", m);
+		return 1;
+	}
+	// [v23] /spawnpick n : choix dans la page "lieu d'apparition" (0 maison, 1 derniere connexion, 2 famille, 3 aeroport)
+	if (!strcmp(cmdtext, "/spawnpick ", true, 11))
+	{
+		if (!g_SpawnMenu[playerid]) return 1;
+		new n = strval(cmdtext[11]);
+		if (n < 0 || n > 3) n = 3;
+		Spawn_OnDialog(playerid, SPAWN_DIALOG, 1, n);
 		return 1;
 	}
 	// [v23] /tpcarte x y : teleportation depuis la carte (staff). On arrive en hauteur, protege, puis on tombe jusqu'au sol.
@@ -24289,7 +24300,6 @@ public Cw_PlaceSpawnDo(playerid, kind)
 // ============================================================
 //  [v23] Choix du lieu d'apparition a la connexion
 // ============================================================
-#define SPAWN_DIALOG   9777
 
 stock Spawn_Db()
 {
@@ -24299,6 +24309,7 @@ stock Spawn_Db()
 
 stock Cw_SaveLastPos(playerid)
 {
+	g_SpawnMenu[playerid] = 0;
 	if (!g_AuthLogged[playerid] || g_AuthDB == DB:0) return 0;
 	if (GetPlayerInterior(playerid) != 0 || GetPlayerVirtualWorld(playerid) != 0) return 0;
 	new Float:x, Float:y, Float:z, Float:a, name[MAX_PLAYER_NAME + 1], q[220];
@@ -24348,7 +24359,9 @@ stock Spawn_HasChoice(playerid)
 
 stock Spawn_ShowMenu(playerid)
 {
-	ShowPlayerDialog(playerid, SPAWN_DIALOG, DIALOG_STYLE_LIST, "Ou veux-tu apparaitre ?", "Maison\nDerniere connexion\nFamille\nLieux de depart", "Choisir", "Aeroport");
+	g_SpawnMenu[playerid] = 1;
+	// page HTML de l'APK (image a 4 vignettes) : titre "@spawn" ; choix renvoye par /spawnpick 0-3
+	ShowPlayerDialog(playerid, SPAWN_DIALOG, DIALOG_STYLE_MSGBOX, "@spawn", "{\"menu\":1}", "OK", "");
 	return 1;
 }
 
@@ -24365,7 +24378,8 @@ stock Spawn_AtAirport(playerid)
 stock Spawn_OnDialog(playerid, dialogid, response, listitem)
 {
 	if (dialogid != SPAWN_DIALOG) return 0;
-	if (!response || listitem == 3) { Spawn_AtAirport(playerid); return 1; }
+	g_SpawnMenu[playerid] = 0;
+	if (!response || listitem < 0 || listitem == 3) { Spawn_AtAirport(playerid); return 1; }
 	if (listitem == 0)
 	{
 		new h = Spawn_MyHouse(playerid);

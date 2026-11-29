@@ -185,6 +185,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private boolean npcOpen;
     private boolean npcReady;
     private String pendingNpcJson;
+    private boolean spawnOpen;
+    private boolean spawnReady;
     private volatile boolean rpReady;
     // Telephone (assets/phone/index.html + net.js) : evenements serveur "@phone" 9700, actions /phoneact
     private volatile boolean phoneReady;
@@ -356,6 +358,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 handleJobDialog(dialogId, content);
                 return;
             }
+        }
+        // Lieu d'apparition : id 9777, titre "@spawn" (page assets/spawn/index.html, image a 4 vignettes).
+        if (dialogId == 9777) {
+            handleSpawnDialog();
+            return;
         }
         // PNJ : ids 9710 (ouvrir) / 9712 (fermer), titre "@npc", contenu JSON (nom, texte, choix).
         if (dialogId == 9710 || dialogId == 9712) {
@@ -1006,6 +1013,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         hudWebView.addJavascriptInterface(new SampHouseBridge(), "SampHouse");
         hudWebView.addJavascriptInterface(new SampRpBridge(), "SampRp");
         hudWebView.addJavascriptInterface(new SampNpcBridge(), "SampNpc");
+        hudWebView.addJavascriptInterface(new SampSpawnBridge(), "SampSpawn");
         hudWebView.addJavascriptInterface(new SampPhoneBridge(), "SampPhone");
         hudWebView.addJavascriptInterface(new SampReportBridge(), "SampReport");
         hudWebView.addJavascriptInterface(new SampHudBridge(hudWebView), "SampHud");
@@ -1202,7 +1210,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         String[][] b = {
             {"inventory", "SampInv"}, {"admin", "SampAdmin"}, {"police", "SampPolice"}, {"report", "SampReport"},
             {"shop", "SampShop"}, {"jbl", "SampJbl"}, {"mapadmin", "SampMaps"}, {"svc", "SampSvc"}, {"ui", "SampUi"},
-            {"gov", "SampGov"}, {"phone", "SampPhone"}, {"npc", "SampNpc"}, {"rp", "SampRp"}, {"faction", "SampFaction"},
+            {"gov", "SampGov"}, {"phone", "SampPhone"}, {"npc", "SampNpc"}, {"spawn", "SampSpawn"}, {"rp", "SampRp"}, {"faction", "SampFaction"},
             {"house", "SampHouse"}, {"fish", "SampFish"}, {"garage", "SampGarage"}, {"gang", "SampGang"},
             {"job", "SampJob"}, {"locker", "SampLocker"}, {"bank", "SampBank"}, {"map", ""}, {"service", ""}
         };
@@ -2903,6 +2911,63 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             pendingNpcJson = null;
             runOnUiThread(() -> {
                 if (pend != null && hudWebView != null) hudWebView.evaluateJavascript("window.NpcApp && NpcApp.open(" + JSONObject.quote(pend) + ")", null);
+            });
+        }
+    }
+
+    // ---- Choix du lieu d'apparition (page assets/spawn/index.html) ----
+    private void handleSpawnDialog() {
+        runOnUiThread(() -> {
+            if (hudWebView == null || isFinishing()) return;
+            if (authOpen || adminOpen || spawnOpen) {
+                if (!spawnOpen) sendHudCommand("/spawnpick 3");
+                return;
+            }
+            Log.i(TAG, "[spawn] ouverture du choix de lieu");
+            spawnOpen = true;
+            spawnReady = false;
+            configOpen = true;
+            hudWebView.setWheelOpen(false);
+            hudWebView.setPhonePage(false);
+            hudWebView.setFullscreenPage(true);
+            hudWebView.setVisibility(View.VISIBLE);
+            navigate("file:///android_asset/spawn/index.html");
+            // Securite : si la page ne s'affiche pas, on choisit l'aeroport (sinon le joueur resterait bloque).
+            authHandler.postDelayed(() -> {
+                if (spawnOpen && !spawnReady) {
+                    Log.e(TAG, "[spawn] la page ne s'est pas affichee a temps -> aeroport");
+                    closeSpawnPage(3);
+                }
+            }, 5000);
+        });
+    }
+
+    private void closeSpawnPage(final int pick) {
+        runOnUiThread(() -> {
+            if (hudWebView == null) return;
+            boolean wasOpen = spawnOpen;
+            spawnOpen = false;
+            spawnReady = false;
+            String curUrl = hudWebView.getUrl();
+            if (curUrl != null && curUrl.endsWith("spawn/index.html")) {
+                configOpen = false;
+                hudWebView.setFullscreenPage(false);
+                hudWebView.setPhonePage(false);
+                hudWebView.setVisibility(View.VISIBLE);
+                navigate("file:///android_asset/hud/index.html");
+            }
+            if (wasOpen) sendHudCommand("/spawnpick " + pick);
+        });
+    }
+
+    private final class SampSpawnBridge {
+        @JavascriptInterface public void choose(int n) {
+            closeSpawnPage(n < 0 || n > 3 ? 3 : n);
+        }
+        @JavascriptInterface public void ready() {
+            spawnReady = true;
+            runOnUiThread(() -> {
+                if (hudWebView != null) hudWebView.evaluateJavascript("window.SpawnApp && SpawnApp.open()", null);
             });
         }
     }

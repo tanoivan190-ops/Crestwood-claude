@@ -8792,8 +8792,13 @@ stock Entry_Find(playerid)
 	for (new e = 0; e < g_EntryCount; e++)
 	{
 		if (!Entry_Ready(e)) continue;   // il faut l'entree ET la sortie
-		if (IsPlayerInRangeOfPoint(playerid, ENTRY_RANGE, g_Entries[e][enOX], g_Entries[e][enOY], g_Entries[e][enOZ])) return e + 1;
-		if (IsPlayerInRangeOfPoint(playerid, ENTRY_RANGE, g_Entries[e][enIX], g_Entries[e][enIY], g_Entries[e][enIZ])) return -(e + 1);
+		// [v23] distance a plat (la hauteur compte peu) : avant, le decalage de 0.6 m du portail ramenait le rayon utile a ~1.2 m
+		new Float:px, Float:py, Float:pz;
+		GetPlayerPos(playerid, px, py, pz);
+		new Float:ddx = px - g_Entries[e][enOX], Float:ddy = py - g_Entries[e][enOY], Float:ddz = pz - g_Entries[e][enOZ];
+		if (ddx * ddx + ddy * ddy <= 2.5 * 2.5 && ddz > -3.0 && ddz < 4.0 && GetPlayerInterior(playerid) == 0) return e + 1;
+		ddx = px - g_Entries[e][enIX]; ddy = py - g_Entries[e][enIY]; ddz = pz - g_Entries[e][enIZ];
+		if (ddx * ddx + ddy * ddy <= 2.5 * 2.5 && ddz > -3.0 && ddz < 4.0 && GetPlayerInterior(playerid) == g_Entries[e][enInt]) return -(e + 1);
 	}
 	return 0;
 }
@@ -8859,6 +8864,7 @@ public Entry_AutoTick()
 		if (f == 0) { g_EntryArmed[i] = 1; continue; }
 		if (!g_EntryArmed[i]) continue;
 		g_EntryArmed[i] = 0;
+		printf("[ENTREE] joueur %d : passage portail %d (%s) %s", i, (f > 0 ? f : -f) - 1, g_Entries[(f > 0 ? f : -f) - 1][enName], f > 0 ? "entree" : "sortie");
 		Entry_Use(i);
 	}
 	return 1;

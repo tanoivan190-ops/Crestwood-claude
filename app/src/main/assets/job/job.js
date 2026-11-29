@@ -212,9 +212,8 @@
         box.appendChild(n);
       }
       box.appendChild(button("Signer le contrat", "", () => {
-        if (inked < 60) { toast("Signe d'abord dans le cadre prévu.", false); return; }
         send("sign", job);
-      }, inked < 60 || cooldown > 0));
+      }, cooldown > 0));
       box.appendChild(button("Effacer la signature", "ghost", clearSignature, inked === 0));
     }
     box.appendChild(button("Agence pour l'emploi", "ghost", () => send("list")));

@@ -187,6 +187,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private String pendingNpcJson;
     private boolean spawnOpen;
     private boolean spawnReady;
+    private int spawnTries;
     private volatile boolean rpReady;
     // Telephone (assets/phone/index.html + net.js) : evenements serveur "@phone" 9700, actions /phoneact
     private volatile boolean phoneReady;
@@ -2919,10 +2920,18 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private void handleSpawnDialog() {
         runOnUiThread(() -> {
             if (hudWebView == null || isFinishing()) return;
-            if (authOpen || adminOpen || spawnOpen) {
-                if (!spawnOpen) sendHudCommand("/spawnpick 3");
+            if (spawnOpen) return;
+            if (authOpen || adminOpen) {
+                // la page de connexion se ferme juste a ce moment : on reessaie un peu plus tard
+                if (spawnTries++ < 12) {
+                    authHandler.postDelayed(this::handleSpawnDialog, 600);
+                } else {
+                    spawnTries = 0;
+                    sendHudCommand("/spawnpick 3");
+                }
                 return;
             }
+            spawnTries = 0;
             Log.i(TAG, "[spawn] ouverture du choix de lieu");
             spawnOpen = true;
             spawnReady = false;

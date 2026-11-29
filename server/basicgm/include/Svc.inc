@@ -231,6 +231,7 @@ stock Svc_Action(playerid, const params[])
 	{
 		new pt = Svc_NearRent(playerid);
 		if (pt == -1) return Svc_Send(playerid, SVC_DIALOG_UPDATE, 0, "Tu t'es eloigne du point de location.");
+		if (g_SvcRentVeh[playerid] && GetVehicleModel(g_SvcRentVeh[playerid]) == 0) { g_SvcRentVeh[playerid] = 0; g_SvcRentUntil[playerid] = 0; }   // [v23b] ancienne location disparue : on libere
 		if (g_SvcRentVeh[playerid]) return Svc_Send(playerid, SVC_DIALOG_UPDATE, 0, "Tu as deja une location en cours.");
 		new model = strval(a1), k = -1;
 		for (new i = 0; i < sizeof(g_SvcRent); i++) if (g_SvcRent[i][0] == model) k = i;

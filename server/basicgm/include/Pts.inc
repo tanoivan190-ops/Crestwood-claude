@@ -209,7 +209,7 @@ stock Pts_LoadAll()
 	}
 	g_PtCount = 0;
 	g_BankCount = 0; g_ShopCount = 0; g_SvcPumpCount = 0; g_SvcRentCount = 0;
-	for (new j = 1; j <= JOB_COUNT; j++) g_JobPlaced[j] = 0;
+	for (new j = 1; j <= JOB_COUNT; j++) g_JobPlaced[j] = 1;   // [v23] sieges par defaut utilisables (le staff peut les deplacer avec /points)
 	if (!Pts_OpenDB()) return 0;
 	if (Cw_OnceDB(g_PtDB, "mta_points_v30")) Pts_SeedMta();   // [v30b] emplacements du gamemode MTA ECLIPSE
 	if (Cw_OnceDB(g_PtDB, "airport_rent_v23")) Pts_SeedOne(PT_RENT, "Location aeroport", 1945.0, -2178.0, 13.55, 90.0);   // [v23] location devant l'aeroport (deplacable avec /points)

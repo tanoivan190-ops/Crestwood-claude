@@ -67,6 +67,12 @@ stock Cw_CreateVehicle(vehicletype, Float:x, Float:y, Float:z, Float:rotation, c
 {
 	new v = CreateVehicle(vehicletype, x, y, z, rotation, color1, color2, respawn_delay, addsiren);
 	if (v > 0 && v <= MAX_VEHICLES) g_CwFuel[v] = 100.0;
+	else
+	{
+		new n = 0;
+		for (new i = 1; i <= MAX_VEHICLES; i++) if (GetVehicleModel(i)) n++;
+		printf("[VEHICULE] CreateVehicle(%d) a echoue : %d vehicules existent deja (limite %d).", vehicletype, n, MAX_VEHICLES);
+	}
 	return v;
 }
 #define CreateVehicle Cw_CreateVehicle
@@ -1558,6 +1564,7 @@ new g_LgOn[MAX_PLAYERS];   // [v56] (scene de connexion du V30 : jamais active i
 new g_CwFirstSp[MAX_PLAYERS];
 #define SPAWN_DIALOG   9777
 new g_SpawnMenu[MAX_PLAYERS];   // 1 = menu de lieu d'apparition ouvert
+new g_SpawnPre[MAX_PLAYERS];    // 1 = le joueur n'est pas encore apparu (le menu s'affiche avant le spawn)
 new g_CwDied[MAX_PLAYERS];     // 1 = le joueur est mort (hors arene/evenement) : prochain spawn a l'hopital
 new g_CwHospSp[MAX_PLAYERS];   // 1 = prochain spawn a l'hopital (pose par Cw_ToHospital)
 new Float:g_TpHp[MAX_PLAYERS];
@@ -1914,8 +1921,11 @@ public Auth_Finish(playerid)
 {
 	if (!IsPlayerConnected(playerid) || !g_AuthLogged[playerid]) return 0;
 	Auth_Send(playerid, AUTH_DIALOG_CLOSE, "{}");
-	g_CwFirstSp[playerid] = 1;   // [v23] 1er spawn apres connexion : aeroport de Los Santos
-	SpawnPlayer(playerid);
+	// [v23b] le lieu d'apparition est choisi AVANT le spawn : plus de passage par Las Venturas
+	g_CwFirstSp[playerid] = 0;
+	g_SpawnPre[playerid] = 1;
+	if (Spawn_HasChoice(playerid)) SetTimerEx("Spawn_MenuLater", 800, false, "i", playerid);   // laisse la page de connexion se fermer
+	else Spawn_Go(playerid, 3);   // nouveau personnage : aeroport de Los Santos
 	return 1;
 }
 
@@ -20426,7 +20436,7 @@ stock Staff_OnCommand(playerid, const cmdtext[])
 #define GAR_STORE_RANGE       35.0        // le vehicule doit etre a moins de 35 m du garage pour etre range
 #define GAR_SELL_PCT          60          // revente : 60 % du prix
 #define GAR_DEFAULT_PRICE     50000
-#define GAR_DELIVERY_FEE      500         // [v15b] livraison du vehicule hors garage (/garage partout)
+#define GAR_DELIVERY_FEE      0           // [v15b] livraison du vehicule hors garage (/garage partout)
 #define GAR_VALET_RANGE       25.0        // [v15b] ranger hors garage : vehicule a moins de 25 m de toi
 #define VET_USE_RANGE         1.8
 
@@ -20918,15 +20928,30 @@ stock Gar_Take(playerid, dbid)
 	else
 	{
 		if (GetPlayerInterior(playerid) != 0 || GetPlayerVirtualWorld(playerid) != 0 || IsPlayerInAnyVehicle(playerid))
-			return Gar_Send(playerid, GAR_DIALOG_UPDATE, 0, "Sors dehors (a pied) pour te faire livrer le vehicule.");
-		if (GetPlayerMoney(playerid) < GAR_DELIVERY_FEE && (!g_BankLoaded[playerid] || g_BankBalance[playerid] < GAR_DELIVERY_FEE))
-			return Gar_Send(playerid, GAR_DIALOG_UPDATE, 0, "Livraison : 500 $ (liquide ou banque).");
-		GetPlayerPos(playerid, sx, sy, sz);
-		GetPlayerFacingAngle(playerid, sa);
-		sx += 4.0 * floatcos(sa, degrees);
-		sy += 4.0 * floatsin(sa, degrees);
-		sz += 0.6;
-		deliv = 1;
+			return Gar_Send(playerid, GAR_DIALOG_UPDATE, 0, "Sors dehors (a pied) pour sortir le vehicule.");
+		// [v23] parkings invisibles repartis dans Los Santos : le vehicule sort du plus proche (gratuit, GPS active)
+		new Float:px, Float:py, Float:pz, Float:bd = 99999999.0, bi = 0;
+		GetPlayerPos(playerid, px, py, pz);
+		for (new k = 0; k < sizeof g_JobPool; k++)
+		{
+			new Float:ddx = px - g_JobPool[k][0], Float:ddy = py - g_JobPool[k][1], Float:dd = ddx * ddx + ddy * ddy;
+			if (dd < bd) { bd = dd; bi = k; }
+		}
+		if (bd <= 25.0 * 25.0)
+		{
+			// deja a cote d'un parking : le vehicule sort juste devant le joueur
+			GetPlayerPos(playerid, sx, sy, sz);
+			GetPlayerFacingAngle(playerid, sa);
+			sx += 4.0 * floatsin(-sa, degrees);
+			sy += 4.0 * floatcos(-sa, degrees);
+			sz += 0.6;
+			deliv = 1;
+		}
+		else
+		{
+			sx = g_JobPool[bi][0]; sy = g_JobPool[bi][1]; sz = g_JobPool[bi][2] + 0.7; sa = 0.0;
+			deliv = 2;
+		}
 	}
 	new v = CreateVehicle(model, sx, sy, sz, sa, c1, c2, -1);
 	if (v == INVALID_VEHICLE_ID || v <= 0 || v > MAX_VEHICLES) return Gar_Send(playerid, GAR_DIALOG_UPDATE, 0, "Impossible de sortir le vehicule (limite atteinte).");
@@ -20947,11 +20972,16 @@ stock Gar_Take(playerid, dbid)
 	g_GarWear[v] = wear;
 	new vname[32], msg[128];
 	Gar_VehName(model, vname, sizeof vname);
-	if (deliv)
+	if (deliv == 1)
 	{
-		Gar_Pay(playerid, GAR_DELIVERY_FEE, "Livraison de vehicule");
-		format(msg, sizeof msg, "Garage : ton %s a ete livre a cote de toi (-%d $).", vname, GAR_DELIVERY_FEE);
+		format(msg, sizeof msg, "Parking : ton %s est sorti juste devant toi.", vname);
 		Gar_Msg(playerid, GAR_COL_OK, msg);
+	}
+	else if (deliv == 2)
+	{
+		format(msg, sizeof msg, "Parking : ton %s t'attend au parking le plus proche (GPS active).", vname);
+		Gar_Msg(playerid, GAR_COL_OK, msg);
+		Gps_Set(playerid, sx, sy);
 	}
 	else
 	{
@@ -24092,6 +24122,7 @@ public OnGameModeInit()
 	ManualVehicleEngineAndLights();   // [v20] les vehicules apparaissent moteur COUPE (roue du vehicule / bouton moteur)
 	Pts_LoadAll();          // [v13] points poses en jeu (banques, 24/7, essence, location, emplois)
 	AddPlayerClass(0, 1958.3783, 1343.1572, 15.3746, 269.1425, 0, 0, 0, 0, 0, 0);
+	SetTimer("Cw_SavePosTick", 30000, true);   // [v23b] derniere position enregistree toutes les 30 s (le serveur peut redemarrer sans deconnexion)
 	Auth_OnInit();
 	Admin_OnInit();
 	Inv_OnInit();
@@ -24268,6 +24299,14 @@ public OnPlayerDisconnect(playerid, reason)
 	return 1;
 }
 
+// [v23b] le prochain spawn se fait directement devant l'hopital All Saints (plus de passage par Las Venturas)
+stock Cw_SetHospSpawn(playerid)
+{
+	new skin = g_ClothSkin[playerid];
+	if (skin < 1 || skin > 311) skin = 7;
+	SetSpawnInfo(playerid, 255, skin, 1172.0, -1323.0, 15.4, 270.0, 0, 0, 0, 0, 0, 0);
+	return 1;
+}
 forward Cw_PlaceSpawnDo(playerid, kind);
 stock Cw_PlaceSpawn(playerid)
 {
@@ -24309,8 +24348,9 @@ stock Spawn_Db()
 
 stock Cw_SaveLastPos(playerid)
 {
-	g_SpawnMenu[playerid] = 0;
+	if (g_SpawnMenu[playerid] || g_SpawnPre[playerid]) { g_SpawnMenu[playerid] = 0; g_SpawnPre[playerid] = 0; return 0; }   // pas encore apparu : on garde l'ancienne position
 	if (!g_AuthLogged[playerid] || g_AuthDB == DB:0) return 0;
+	if (GetPlayerState(playerid) == PLAYER_STATE_WASTED || GetPlayerState(playerid) == PLAYER_STATE_SPECTATING || GetPlayerState(playerid) == PLAYER_STATE_NONE) return 0;
 	if (GetPlayerInterior(playerid) != 0 || GetPlayerVirtualWorld(playerid) != 0) return 0;
 	new Float:x, Float:y, Float:z, Float:a, name[MAX_PLAYER_NAME + 1], q[220];
 	GetPlayerPos(playerid, x, y, z);
@@ -24320,6 +24360,13 @@ stock Cw_SaveLastPos(playerid)
 	Spawn_Db();
 	format(q, sizeof q, "INSERT OR REPLACE INTO lastpos (name, x, y, z, a) VALUES ('%s', %f, %f, %f, %f)", name, x, y, z, a);
 	db_free_result(db_query(g_AuthDB, q));
+	return 1;
+}
+
+forward Cw_SavePosTick();
+public Cw_SavePosTick()
+{
+	for (new i = 0, mx = GetMaxPlayers(); i < mx; i++) if (IsPlayerConnected(i)) Cw_SaveLastPos(i);
 	return 1;
 }
 
@@ -24365,45 +24412,76 @@ stock Spawn_ShowMenu(playerid)
 	return 1;
 }
 
-stock Spawn_AtAirport(playerid)
+// Destination d'un choix : 0 maison, 1 derniere connexion, 2 famille, 3 aeroport. 0 = indisponible.
+stock Spawn_Dest(playerid, kind, &Float:x, &Float:y, &Float:z, &Float:a)
 {
+	if (kind == 0)
+	{
+		new h = Spawn_MyHouse(playerid);
+		if (h == -1) return 0;
+		x = g_HouseDoor[h][0]; y = g_HouseDoor[h][1]; z = g_HouseDoor[h][2] + 0.3; a = g_HouseDoor[h][3];
+		return 1;
+	}
+	if (kind == 1)
+	{
+		if (!Spawn_GetLast(playerid, x, y, z, a)) return 0;
+		z += 0.3;
+		return 1;
+	}
+	if (kind == 3) { x = 1958.33; y = -2181.69; z = 13.55; a = 90.0; return 1; }
+	return 0;
+}
+
+stock Spawn_Go(playerid, kind)
+{
+	new Float:x, Float:y, Float:z, Float:a;
+	if (!Spawn_Dest(playerid, kind, x, y, z, a)) Spawn_Dest(playerid, 3, x, y, z, a);
+	g_SpawnMenu[playerid] = 0;
+	g_CwFirstSp[playerid] = 0;
+	if (g_SpawnPre[playerid])
+	{
+		// pas encore apparu : on apparait directement au bon endroit
+		g_SpawnPre[playerid] = 0;
+		new skin = g_ClothSkin[playerid];
+		if (skin < 1 || skin > 311) skin = 7;
+		SetSpawnInfo(playerid, 255, skin, x, y, z, a, 0, 0, 0, 0, 0, 0);
+		SpawnPlayer(playerid);
+		return 1;
+	}
 	SetPlayerInterior(playerid, 0);
 	SetPlayerVirtualWorld(playerid, 0);
-	SetPlayerPos(playerid, 1958.33, -2181.69, 13.55);
-	SetPlayerFacingAngle(playerid, 90.0);
+	SetPlayerPos(playerid, x, y, z);
+	SetPlayerFacingAngle(playerid, a);
 	SetCameraBehindPlayer(playerid);
+	return 1;
+}
+
+forward Spawn_MenuLater(playerid);
+public Spawn_MenuLater(playerid)
+{
+	if (!IsPlayerConnected(playerid) || !g_AuthLogged[playerid] || !g_SpawnPre[playerid]) return 1;
+	Spawn_ShowMenu(playerid);
 	return 1;
 }
 
 stock Spawn_OnDialog(playerid, dialogid, response, listitem)
 {
 	if (dialogid != SPAWN_DIALOG) return 0;
-	g_SpawnMenu[playerid] = 0;
-	if (!response || listitem < 0 || listitem == 3) { Spawn_AtAirport(playerid); return 1; }
-	if (listitem == 0)
+	if (!response || listitem < 0 || listitem == 3) { Spawn_Go(playerid, 3); return 1; }
+	if (listitem == 2)
 	{
-		new h = Spawn_MyHouse(playerid);
-		if (h == -1) { SendClientMessage(playerid, 0xFF4444FF, "Tu n'as pas de maison pour l'instant."); Spawn_ShowMenu(playerid); return 1; }
-		SetPlayerInterior(playerid, 0);
-		SetPlayerVirtualWorld(playerid, 0);
-		SetPlayerPos(playerid, g_HouseDoor[h][0], g_HouseDoor[h][1], g_HouseDoor[h][2] + 0.3);
-		SetPlayerFacingAngle(playerid, g_HouseDoor[h][3]);
-		SetCameraBehindPlayer(playerid);
+		SendClientMessage(playerid, 0xFF4444FF, "Pas de maison familiale pour l'instant.");
+		Spawn_ShowMenu(playerid);
 		return 1;
 	}
-	if (listitem == 1)
+	new Float:x, Float:y, Float:z, Float:a;
+	if (!Spawn_Dest(playerid, listitem, x, y, z, a))
 	{
-		new Float:x, Float:y, Float:z, Float:a;
-		if (!Spawn_GetLast(playerid, x, y, z, a)) { SendClientMessage(playerid, 0xFF4444FF, "Aucune derniere position enregistree."); Spawn_ShowMenu(playerid); return 1; }
-		SetPlayerInterior(playerid, 0);
-		SetPlayerVirtualWorld(playerid, 0);
-		SetPlayerPos(playerid, x, y, z + 0.3);
-		SetPlayerFacingAngle(playerid, a);
-		SetCameraBehindPlayer(playerid);
+		SendClientMessage(playerid, 0xFF4444FF, listitem == 0 ? ("Tu n'as pas de maison pour l'instant.") : ("Aucune derniere position enregistree."));
+		Spawn_ShowMenu(playerid);
 		return 1;
 	}
-	SendClientMessage(playerid, 0xFF4444FF, "Pas de maison familiale pour l'instant.");
-	Spawn_ShowMenu(playerid);
+	Spawn_Go(playerid, listitem);
 	return 1;
 }
 public OnPlayerSpawn(playerid)
@@ -24447,6 +24525,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 	Job_OnDeath(playerid);
 	RpX_OnDeath(playerid, killerid);
 	if (!inArena) g_CwDied[playerid] = 1;
+	if (!inArena) Cw_SetHospSpawn(playerid);
 	if (!inArena) Cw_OnDeath(playerid, killerid);   // [v15] inconscient au lieu de reapparaitre
 	Npc_OnDeath(playerid);            // [v18] quete echouee
 	Cj_OnDeath(playerid);             // [v18] emploi arrete

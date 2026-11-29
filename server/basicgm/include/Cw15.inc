@@ -710,6 +710,7 @@ stock Cw_ToHospital(playerid, const why[])
 	TogglePlayerControllable(playerid, 1);
 	SendClientMessage(playerid, CW_COL_INFO, why);
 	g_CwHospSp[playerid] = 1;
+	Cw_SetHospSpawn(playerid);
 	SpawnPlayer(playerid);          // point de spawn normal (hopital / maison)
 	return 1;
 }

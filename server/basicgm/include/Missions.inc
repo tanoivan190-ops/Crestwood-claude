@@ -12,8 +12,12 @@
 //  Les etapes deja remplies (code promo : carte + permis) sont validees toutes seules.
 // ============================================================
 
-#define MIS_STEPS             6
-#define MIS_FINISHED          7
+#define MIS_STEPS             7          // [v23b] mission 1 = parler a Ivan (devant l'aeroport)
+#define MIS_FINISHED          8
+#define MIS_EV_IVAN           9100
+#define MIS_IVAN_X            1688.0
+#define MIS_IVAN_Y            -2240.0
+#define MIS_IVAN_Z            13.55
 #define MIS_DIALOG_QUIZ       9895
 #define MIS_LICENSE_FEE       300
 #define MIS_PLANT_RANGE       30.0
@@ -44,6 +48,10 @@ stock Missions_OnInit()
 	g_MisDB = db_open("crestwood_missions.db");
 	if (g_MisDB == DB:0) { print("[MISSIONS] ERREUR : base impossible a ouvrir."); return 0; }
 	Mis_Exec("CREATE TABLE IF NOT EXISTS missions (name TEXT PRIMARY KEY COLLATE NOCASE, step INTEGER NOT NULL DEFAULT 1, flag INTEGER NOT NULL DEFAULT 0)");
+	// [v23b] version de la numerotation des etapes (colonne v)
+	new DBResult:vr = db_query(g_MisDB, "SELECT v FROM missions LIMIT 1");
+	if (vr == DBResult:0) Mis_Exec("ALTER TABLE missions ADD COLUMN v INTEGER NOT NULL DEFAULT 0");
+	else db_free_result(vr);
 	Mis_Exec("CREATE TABLE IF NOT EXISTS mis_license (name TEXT PRIMARY KEY COLLATE NOCASE, ts INTEGER NOT NULL DEFAULT 0)");
 	Mis_Exec("CREATE TABLE IF NOT EXISTS mis_plants (id INTEGER PRIMARY KEY AUTOINCREMENT, x REAL, y REAL, z REAL)");
 	Mis_LoadPlants();
@@ -98,7 +106,7 @@ stock Mis_Save(playerid)
 	if (!g_MisLoaded[playerid]) return 0;
 	new name[MAX_PLAYER_NAME + 1], q[160];
 	GetPlayerName(playerid, name, sizeof name);
-	format(q, sizeof q, "INSERT OR REPLACE INTO missions (name, step, flag) VALUES ('%s', %d, %d)", name, g_MisStep[playerid], g_MisFlag[playerid]);
+	format(q, sizeof q, "INSERT OR REPLACE INTO missions (name, step, flag, v) VALUES ('%s', %d, %d, 1)", name, g_MisStep[playerid], g_MisFlag[playerid]);
 	return Mis_Exec(q);
 }
 
@@ -108,13 +116,21 @@ stock Mis_Load(playerid)
 	if (g_MisDB == DB:0) return 0;
 	new name[MAX_PLAYER_NAME + 1], q[128], f[12];
 	GetPlayerName(playerid, name, sizeof name);
-	format(q, sizeof q, "SELECT step, flag FROM missions WHERE name = '%s' LIMIT 1", name);
+	format(q, sizeof q, "SELECT step, flag, v FROM missions WHERE name = '%s' LIMIT 1", name);
 	new DBResult:r = db_query(g_MisDB, q);
 	if (r == DBResult:0) return 0;
 	if (db_num_rows(r) > 0)
 	{
 		db_get_field(r, 0, f, sizeof f); g_MisStep[playerid] = strval(f);
 		db_get_field(r, 1, f, sizeof f); g_MisFlag[playerid] = strval(f);
+		new ver;
+		db_get_field(r, 2, f, sizeof f); ver = strval(f);
+		if (ver < 1)
+		{
+			// ancienne numerotation (6 etapes) : tout decale d'un cran, Ivan n'est demande qu'aux nouveaux joueurs
+			g_MisStep[playerid]++;
+			g_MisFlag[playerid] &= ~8;
+		}
 		if (g_MisStep[playerid] < 1 || g_MisStep[playerid] > MIS_FINISHED) g_MisStep[playerid] = 1;
 	}
 	db_free_result(r);
@@ -152,14 +168,15 @@ stock Mis_NearestPlant(playerid, &Float:px, &Float:py, &Float:pz)
 stock Mis_Gps(playerid)
 {
 	new step = g_MisStep[playerid];
-	if (step == 1)
+	if (step == 1) Gps_Set(playerid, MIS_IVAN_X, MIS_IVAN_Y);
+	else if (step == 2)
 	{
 		if (g_MisFlag[playerid] & 1) return 0;
 		new n = Shop_Nearest(playerid);
 		if (n != -1) Gps_Set(playerid, g_Shops[n][shX], g_Shops[n][shY]);
 	}
-	else if (step == 2 || step == 3) Gps_Set(playerid, 1481.0, -1745.0);
-	else if (step == 4)
+	else if (step == 3 || step == 4) Gps_Set(playerid, 1481.0, -1745.0);
+	else if (step == 5)
 	{
 		new best = 0, Float:bd = 99999999.0, Float:x, Float:y, Float:z;
 		GetPlayerPos(playerid, x, y, z);
@@ -171,7 +188,7 @@ stock Mis_Gps(playerid)
 		}
 		if (best > 0) Gps_Set(playerid, g_Jobs[best][jbX], g_Jobs[best][jbY]);
 	}
-	else if (step == 5)
+	else if (step == 6)
 	{
 		new Float:px, Float:py, Float:pz;
 		Mis_NearestPlant(playerid, px, py, pz);
@@ -193,28 +210,32 @@ stock Missions_Show(playerid)
 	{
 		case 1:
 		{
+			Obj_Line("Va parler a Ivan (devant l'aeroport)", 1);
+		}
+		case 2:
+		{
 			Obj_Line("Va a la superette 24/7", (fl & 1) ? 2 : 1);
 			Obj_Line("Achete a boire ou a manger", (fl & 1) ? 2 : 0);
 			Obj_Line("Utilise-le (touche inventaire)", (fl & 2) ? 2 : ((fl & 1) ? 1 : 0));
 		}
-		case 2:
+		case 3:
 		{
 			Obj_Line("Va a la mairie (GPS : /mission)", 1);
 			Obj_Line("Parle a l'agent de l'etat civil", 0);
 			Obj_Line("Fais ta carte d'identite", 0);
 		}
-		case 3:
+		case 4:
 		{
 			Obj_Line("Va a la mairie (GPS : /mission)", 1);
 			Obj_Line("Parle a l'agent, choisis le permis", 0);
 			Obj_Line("Reussis le quiz (3 questions)", 0);
 		}
-		case 4:
+		case 5:
 		{
 			Obj_Line("Rends-toi dans un emploi de la ville", 1);
 			Obj_Line("Signe ton contrat au siege", 0);
 		}
-		case 5:
+		case 6:
 		{
 			Obj_Line("Rends-toi sur un lieu de plantation", 1);
 			Obj_Line("Reste discret...", 0);
@@ -234,16 +255,17 @@ stock Mis_StepDone(playerid)
 	new step = g_MisStep[playerid];
 	switch (step)
 	{
-		case 1: return ((g_MisFlag[playerid] & 3) == 3) ? 1 : 0;
-		case 2:
+		case 1: return (g_MisFlag[playerid] & 8) ? 1 : 0;
+		case 2: return ((g_MisFlag[playerid] & 3) == 3) ? 1 : 0;
+		case 3:
 		{
 			new age, origin[32];
 			return Ui_LoadId(playerid, age, origin, sizeof origin);
 		}
-		case 3: return Mis_HasLicense(playerid);
-		case 4: return (g_JobOf[playerid] != JOB_NONE) ? 1 : 0;
-		case 5: return (g_MisFlag[playerid] & 4) ? 1 : 0;
-		case 6: return 1;
+		case 4: return Mis_HasLicense(playerid);
+		case 5: return (g_JobOf[playerid] != JOB_NONE) ? 1 : 0;
+		case 6: return (g_MisFlag[playerid] & 4) ? 1 : 0;
+		case 7: return 1;
 	}
 	return 0;
 }
@@ -275,13 +297,13 @@ stock Missions_Check(playerid)
 	if (!g_AuthLogged[playerid]) return 0;
 	if (!g_MisLoaded[playerid]) Mis_Load(playerid);
 	new guard = 0;
-	while (g_MisStep[playerid] < MIS_FINISHED && g_MisStep[playerid] != 6 && Mis_StepDone(playerid) && guard < 8)
+	while (g_MisStep[playerid] < MIS_FINISHED && g_MisStep[playerid] != 7 && Mis_StepDone(playerid) && guard < 8)
 	{
 		Mis_Advance(playerid);
 		guard++;
 	}
 	// etape 6 : message de bienvenue affiche un moment, puis fin du parcours
-	if (g_MisStep[playerid] == 6 && !g_MisFin[playerid])
+	if (g_MisStep[playerid] == 7 && !g_MisFin[playerid])
 	{
 		g_MisFin[playerid] = 1;
 		SetTimerEx("Mis_Finish", 30000, false, "i", playerid);
@@ -294,7 +316,7 @@ forward Mis_Finish(playerid);
 public Mis_Finish(playerid)
 {
 	if (!IsPlayerConnected(playerid) || !g_AuthLogged[playerid]) return 0;
-	if (g_MisStep[playerid] == 6) Mis_Advance(playerid);
+	if (g_MisStep[playerid] == 7) Mis_Advance(playerid);
 	return 1;
 }
 
@@ -304,8 +326,9 @@ stock Missions_Event(playerid, ev)
 	if (!g_MisLoaded[playerid]) Mis_Load(playerid);
 	new step = g_MisStep[playerid];
 	if (step >= MIS_FINISHED) return 0;
-	if (step == 1 && ev == MEV_BUY) g_MisFlag[playerid] |= 1;
-	else if (step == 1 && ev == MEV_USE && (g_MisFlag[playerid] & 1)) g_MisFlag[playerid] |= 2;
+	if (step == 1 && ev == MIS_EV_IVAN) g_MisFlag[playerid] |= 8;
+	else if (step == 2 && ev == MEV_BUY) g_MisFlag[playerid] |= 1;
+	else if (step == 2 && ev == MEV_USE && (g_MisFlag[playerid] & 1)) g_MisFlag[playerid] |= 2;
 	Mis_Save(playerid);
 	Missions_Check(playerid);
 	return 1;
@@ -331,7 +354,7 @@ public Mis_Tick()
 	{
 		if (!IsPlayerConnected(p) || !g_AuthLogged[p] || !g_MisLoaded[p]) continue;
 		if (g_MisStep[p] >= MIS_FINISHED) continue;
-		if (g_MisStep[p] == 5 && GetPlayerState(p) != PLAYER_STATE_SPECTATING)
+		if (g_MisStep[p] == 6 && GetPlayerState(p) != PLAYER_STATE_SPECTATING)
 		{
 			new Float:px, Float:py, Float:pz;
 			Mis_NearestPlant(p, px, py, pz);
@@ -345,6 +368,29 @@ public Mis_Tick()
 		}
 		if (!g_JobOn[p] && !g_ObjShown[p]) Missions_Show(p);
 	}
+	return 1;
+}
+
+// ---------- Ivan : PNJ devant l'aeroport, il donne les missions ----------
+stock Mis_IvanTalk(playerid)
+{
+	if (!g_AuthLogged[playerid]) return 0;
+	if (!g_MisLoaded[playerid]) Mis_Load(playerid);
+	new step = g_MisStep[playerid];
+	if (step >= MIS_FINISHED)
+	{
+		SendClientMessage(playerid, 0x3B82FFFF, "Ivan : \"Tu as fini tes missions d'arrivee. Bon RP a Crestwood !\"");
+		return 1;
+	}
+	if (step == 1)
+	{
+		SendClientMessage(playerid, 0x3B82FFFF, "Ivan : \"Bienvenue a Crestwood ! Je vais te guider. Premiere mission : va a la superette, achete a boire ou a manger.\"");
+		Missions_Event(playerid, MIS_EV_IVAN);
+		return 1;
+	}
+	SendClientMessage(playerid, 0x3B82FFFF, "Ivan : \"Voici ta mission en cours, le GPS te guide (/mission).\"");
+	Mis_Gps(playerid);
+	Missions_Show(playerid);
 	return 1;
 }
 

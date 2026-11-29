@@ -464,6 +464,22 @@ stock Pts_ReloadPoints()
 	return 1;
 }
 
+// [v23b] pose une seule fois tous les portails dont la vraie porte est connue (cercle violet : on marche dedans -> interieur)
+stock Pts_SeedPortals()
+{
+	if (!Cw_OnceDB(g_PtDB, "portals_all_v23b")) return 0;
+	Pts_ReloadPortals();   // charge les portails deja poses (pas de doublon)
+	new n = 0;
+	for (new k = 0; k < sizeof(g_IntPre); k++)
+	{
+		if (g_IntPre[k][ipEX] == 0.0 || IntPre_Placed(k)) continue;
+		if (!IntPre_Create(k, g_IntPre[k][ipEX], g_IntPre[k][ipEY], g_IntPre[k][ipEZ])) break;
+		n++;
+	}
+	printf("[PORTAILS] %d entree(s) de batiment posee(s) automatiquement.", n);
+	return n;
+}
+
 stock Pts_ReloadPortals()
 {
 	for (new e = 0; e < g_EntryCount; e++) Entry_Destroy(e);

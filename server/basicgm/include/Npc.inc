@@ -20,7 +20,7 @@
 //    /quetes = journal, /abandonner = abandonner la quete en cours.
 // ============================================================
 
-#define NPC_MAX               80
+#define NPC_MAX               200
 #define NPC_RANGE             2.5
 #define NPC_DIALOG_TALK       9870
 #define NPC_DIALOG_QUIZ       9871
@@ -40,7 +40,8 @@
 #define NPC_ROLE_GUARD        6
 #define NPC_ROLE_GOV          7           // etat civil : carte d'identite (formulaire + signature)
 #define NPC_ROLE_JOB          8           // [v23] employeur : contrat de travail du metier le plus proche
-#define NPC_ROLE_COUNT        9
+#define NPC_ROLE_IVAN         9           // [v23b] Ivan : donne les missions d'arrivee
+#define NPC_ROLE_COUNT        10
 #define NPC_DIALOG_IDFORM     9880        // "@idform" -> panneau natif (formulaire + signature)
 #define NPC_ID_FEE            500         // renouvellement (la 1re carte est gratuite)
 #define NPC_ID_YEARS          10
@@ -66,8 +67,8 @@
 #define Q_SCOOTER_REWARD      5000
 #define Q_TICK_MS             500
 
-new const g_NpcRoleName[NPC_ROLE_COUNT][16] = { "Ambiance", "Vendeur", "Banquier", "Guide", "Instructeur", "Coursier", "Securite", "Etat civil", "Employeur" };
-new const g_NpcRoleKey[NPC_ROLE_COUNT][12] = { "ambiance", "vendeur", "banquier", "guide", "instructeur", "coursier", "securite", "etatcivil", "employeur" };
+new const g_NpcRoleName[NPC_ROLE_COUNT][16] = { "Ambiance", "Vendeur", "Banquier", "Guide", "Instructeur", "Coursier", "Securite", "Etat civil", "Employeur", "Missions" };
+new const g_NpcRoleKey[NPC_ROLE_COUNT][12] = { "ambiance", "vendeur", "banquier", "guide", "instructeur", "coursier", "securite", "etatcivil", "employeur", "missions" };
 new const g_NpcAnimName[NPC_ANIM_COUNT][20] = { "Aucune", "Bras croises", "Fume", "Appuye au mur", "Au telephone", "Discute", "Comptoir", "Assis", "Danse", "Garde", "Mecano", "Pense" };
 new const g_NpcAnimLib[NPC_ANIM_COUNT][16] = { "", "COP_AMBIENT", "SMOKING", "GANGS", "PED", "GANGS", "INT_SHOP", "PED", "DANCING", "COP_AMBIENT", "CAR", "COP_AMBIENT" };
 new const g_NpcAnimId[NPC_ANIM_COUNT][24] = { "", "Coplook_loop", "M_smklean_loop", "leanIDLE", "phone_talk", "prtial_gngtlkA", "shop_loop", "SEAT_idle", "dnce_M_a", "Coplook_nod", "Fixn_Car_Loop", "Coplook_think" };
@@ -184,6 +185,7 @@ stock Npc_RoleFromName(const s[])
 	if (!strcmp(s, "banque", true)) return NPC_ROLE_BANK;
 	if (!strcmp(s, "scooter", true)) return NPC_ROLE_GUIDE;
 	if (!strcmp(s, "garde", true)) return NPC_ROLE_GUARD;
+	if (!strcmp(s, "ivan", true) || !strcmp(s, "mission", true)) return NPC_ROLE_IVAN;
 	if (!strcmp(s, "job", true) || !strcmp(s, "emploi", true) || !strcmp(s, "travail", true)) return NPC_ROLE_JOB;
 	if (!strcmp(s, "gouvernement", true) || !strcmp(s, "mairie", true) || !strcmp(s, "identite", true)) return NPC_ROLE_GOV;
 	return -1;
@@ -267,7 +269,7 @@ stock Npc_Load()
 	for (new i = 0; i < g_NpcCount; i++) Npc_Despawn(i);
 	g_NpcCount = 0;
 	if (g_NpcDB == DB:0) return 0;
-	new DBResult:res = db_query(g_NpcDB, "SELECT id, name, skin, role, anim, x, y, z, a, interior, vw FROM npcs ORDER BY id LIMIT 80");
+	new DBResult:res = db_query(g_NpcDB, "SELECT id, name, skin, role, anim, x, y, z, a, interior, vw FROM npcs ORDER BY id LIMIT 200");
 	if (res == DBResult:0) return 0;
 	new rows = db_num_rows(res), f[32];
 	for (new r = 0; r < rows && g_NpcCount < NPC_MAX; r++)
@@ -309,11 +311,11 @@ stock Npc_PushMarks()
 }
 
 // [v23] PNJ poses automatiquement une seule fois (deplacables / supprimables par le staff : /pnj)
-stock Npc_SeedRow(const name[], skin, role, anim, Float:x, Float:y, Float:z, Float:a)
+stock Npc_SeedRow(const name[], skin, role, anim, Float:x, Float:y, Float:z, Float:a, interior = 0)
 {
 	new q[300], clean[24];
 	Npc_Clean(name, clean, sizeof clean);
-	format(q, sizeof q, "INSERT INTO npcs (name, skin, role, anim, x, y, z, a, interior, vw) VALUES ('%s', %d, %d, %d, %f, %f, %f, %f, 0, 0)", clean, skin, role, anim, x, y, z, a);
+	format(q, sizeof q, "INSERT INTO npcs (name, skin, role, anim, x, y, z, a, interior, vw) VALUES ('%s', %d, %d, %d, %f, %f, %f, %f, %d, 0)", clean, skin, role, anim, x, y, z, a, interior);
 	Npc_Exec(q);
 	return 1;
 }
@@ -325,6 +327,7 @@ stock Npc_SeedDefault()
 	// [v23c] les PNJ par defaut etaient decales de 1.3 m (parfois dans un mur) : on les remet pile sur le point
 	if (Cw_OnceDB(g_NpcDB, "default_npcs_v23c"))
 	{
+		Cw_OnceDB(g_NpcDB, "default_npcs_v23b");   // ancien lot decale : ne plus le poser
 		new q[200];
 		for (new j = 1; j <= JOB_COUNT; j++)
 		{
@@ -337,6 +340,28 @@ stock Npc_SeedDefault()
 			format(q, sizeof q, "DELETE FROM npcs WHERE role = 6 AND abs(x - %f) < 0.05 AND abs(y - %f) < 0.05", g_Shops[k][shX] + 1.3, g_Shops[k][shY]);
 			Npc_Exec(q);
 			Npc_SeedRow("Vendeur", 211, NPC_ROLE_VENDOR, 6, g_Shops[k][shX], g_Shops[k][shY], g_Shops[k][shZ], 90.0);
+		}
+	}
+	// [v23d] ancien bug : les vendeurs decales (role 1) n'avaient pas ete retires ; Ivan devant l'aeroport ; vendeurs dans les interieurs
+	if (Cw_OnceDB(g_NpcDB, "default_npcs_v23d"))
+	{
+		new q[220];
+		for (new k = 0; k < g_ShopCount; k++)
+		{
+			format(q, sizeof q, "DELETE FROM npcs WHERE role = 1 AND abs(x - %f) < 0.05 AND abs(y - %f) < 0.05", g_Shops[k][shX] + 1.3, g_Shops[k][shY]);
+			Npc_Exec(q);
+		}
+		Npc_SeedRow("Ivan", 240, NPC_ROLE_IVAN, 1, 1688.0, -2240.0, 13.55, 90.0);
+		for (new k = 0; k < sizeof(g_IntPre); k++)
+		{
+			new skin = 0;
+			if (!strcmp(g_IntPre[k][ipCat], "Boutique", true)) skin = 211;                 // employee de superette
+			else if (!strcmp(g_IntPre[k][ipCat], "Armes", true)) skin = 179;               // vendeur Ammu-Nation
+			else if (!strcmp(g_IntPre[k][ipName], "Pizza Idlewood", true)) skin = 155;     // pizzaiolo
+			else if (!strncmp(g_IntPre[k][ipName], "Burger", 6, true)) skin = 205;         // Burger Shot
+			else if (!strncmp(g_IntPre[k][ipName], "Cluckin", 7, true)) skin = 167;        // Cluckin Bell
+			if (!skin) continue;
+			Npc_SeedRow("Vendeur", skin, NPC_ROLE_VENDOR, 6, g_IntPre[k][ipX], g_IntPre[k][ipY] + 1.5, g_IntPre[k][ipZ], 180.0, g_IntPre[k][ipInt]);
 		}
 		return 1;
 	}
@@ -578,6 +603,7 @@ stock Npc_Line(i, out[], size)
 		case NPC_ROLE_COURIER: format(out, size, "J'ai des colis urgents a livrer. Rapide et propre = gros pourboire.");
 		case NPC_ROLE_GUARD: format(out, size, "Circule. Ici, on garde les armes rangees.");
 		case NPC_ROLE_JOB: format(out, size, "Tu cherches du travail ? Signe ton contrat, je te donne les cles du vehicule de service.");
+		case NPC_ROLE_IVAN: format(out, size, "Salut ! Je m'appelle Ivan. Je te guide pour tes debuts a Crestwood.");
 		case NPC_ROLE_GOV: format(out, size, "Bonjour, service de l'etat civil de la Republique de Crestwood. Je vous ecoute.");
 		default:
 		{
@@ -669,6 +695,7 @@ stock Npc_Talk(playerid)
 			strcat(list, "Passer le permis de conduire {3B82FF}(300 $)\n", sizeof list); g_NpcTalkOpt[playerid][n++] = 10;   // [v30]
 		}
 		case NPC_ROLE_JOB: strcat(list, "Voir le contrat de travail\n", sizeof list), g_NpcTalkOpt[playerid][n++] = 11;
+		case NPC_ROLE_IVAN: strcat(list, "Mes missions\n", sizeof list), g_NpcTalkOpt[playerid][n++] = 12;
 		case NPC_ROLE_COURIER:
 		{
 			if (g_QStreak[playerid] > 0) format(body, sizeof body, "Prendre un colis {3DDC97}(serie x%d)\n", g_QStreak[playerid] + 1);
@@ -1325,6 +1352,7 @@ stock Npc_OnDialog(playerid, dialogid, response, listitem)
 			case 9: Ui_ShowId(playerid, playerid);
 			case 10: Mis_StartLicenseQuiz(playerid);   // [v30]
 			case 11: Job_OpenContractNear(playerid);    // [v23] employeur
+			case 12: Mis_IvanTalk(playerid);            // [v23b] Ivan : missions
 		}
 		return 1;
 	}

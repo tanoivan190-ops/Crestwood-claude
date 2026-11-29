@@ -1137,6 +1137,11 @@ stock Veh_OnCommand(playerid, const cmdtext[])
 	// ---- /v : spawn d'un vehicule ----
 	if (!strcmp(tCmd, "/v", true) || !strcmp(tCmd, "/vehicule", true) || !strcmp(tCmd, "/spawncar", true))
 	{
+		if (!IsPlayerAdmin(playerid) && Admin_Level(playerid) < 1)
+		{
+			SendClientMessage(playerid, VEH_COL_ERR, "Vehicule : seule l'administration peut faire apparaitre un vehicule (utilise ton garage, une location ou ton emploi).");
+			return 1;
+		}
 		new pState = GetPlayerState(playerid);
 		if (pState == PLAYER_STATE_NONE || pState == PLAYER_STATE_SPECTATING || pState == PLAYER_STATE_WASTED)
 		{
@@ -8745,7 +8750,7 @@ enum E_ENTRY
 }
 
 // [v13] portails entree <-> sortie crees en jeu par les admins (panneau /mappings) : plus aucun fixe
-#define PORTAL_MAX            60
+#define PORTAL_MAX            120
 new g_Entries[PORTAL_MAX][E_ENTRY];
 new g_EntryCount;
 new g_EntryColDone;
@@ -24145,6 +24150,7 @@ public OnGameModeInit()
 	Interact_OnInit();
 	Shop_OnInit();
 	Job_OnInit();
+	Pts_SeedPortals();      // [v23b] entrees des batiments (superettes, armureries, restaurants...) posees une seule fois
 	MapObj_OnInit();
 	Ui_OnInit();
 	Gov_OnInit();
@@ -24329,8 +24335,8 @@ public Cw_PlaceSpawnDo(playerid, kind)
 	else
 	{
 		if (Spawn_HasChoice(playerid)) { Spawn_ShowMenu(playerid); return 1; }   // [v23] maison / derniere connexion / famille / lieux de depart
-		SetPlayerPos(playerid, 1958.33, -2181.69, 13.55);   // aeroport de Los Santos
-		SetPlayerFacingAngle(playerid, 90.0);
+		SetPlayerPos(playerid, 1685.0, -2240.0, 13.55);   // aeroport de Los Santos (coordonnees du panel admin)
+		SetPlayerFacingAngle(playerid, 270.0);
 	}
 	SetCameraBehindPlayer(playerid);
 	return 1;
@@ -24428,7 +24434,7 @@ stock Spawn_Dest(playerid, kind, &Float:x, &Float:y, &Float:z, &Float:a)
 		z += 0.3;
 		return 1;
 	}
-	if (kind == 3) { x = 1958.33; y = -2181.69; z = 13.55; a = 90.0; return 1; }
+	if (kind == 3) { x = 1685.0; y = -2240.0; z = 13.55; a = 270.0; return 1; }   // aeroport LS (coordonnees du panel admin)
 	return 0;
 }
 

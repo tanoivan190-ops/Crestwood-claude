@@ -358,8 +358,8 @@ stock Npc_SeedDefault()
 			if (!strcmp(g_IntPre[k][ipCat], "Boutique", true)) skin = 211;                 // employee de superette
 			else if (!strcmp(g_IntPre[k][ipCat], "Armes", true)) skin = 179;               // vendeur Ammu-Nation
 			else if (!strcmp(g_IntPre[k][ipName], "Pizza Idlewood", true)) skin = 155;     // pizzaiolo
-			else if (!strncmp(g_IntPre[k][ipName], "Burger", 6, true)) skin = 205;         // Burger Shot
-			else if (!strncmp(g_IntPre[k][ipName], "Cluckin", 7, true)) skin = 167;        // Cluckin Bell
+			else if (!strcmp(g_IntPre[k][ipName], "Burger", true, 6)) skin = 205;         // Burger Shot
+			else if (!strcmp(g_IntPre[k][ipName], "Cluckin", true, 7)) skin = 167;        // Cluckin Bell
 			if (!skin) continue;
 			Npc_SeedRow("Vendeur", skin, NPC_ROLE_VENDOR, 6, g_IntPre[k][ipX], g_IntPre[k][ipY] + 1.5, g_IntPre[k][ipZ], 180.0, g_IntPre[k][ipInt]);
 		}

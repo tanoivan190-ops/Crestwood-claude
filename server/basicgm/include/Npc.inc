@@ -321,11 +321,12 @@ stock Npc_SeedRow(const name[], skin, role, anim, Float:x, Float:y, Float:z, Flo
 stock Npc_SeedDefault()
 {
 	if (g_NpcDB == DB:0) return 0;
+	if (Cw_OnceDB(g_NpcDB, "npc_job_skin17")) Npc_Exec("UPDATE npcs SET skin = 17 WHERE role = 8");   // [v23] employeurs : skin 17
 	if (!Cw_OnceDB(g_NpcDB, "default_npcs_v23b")) return 0;
 	new const skins[8] = {50, 16, 8, 202, 253, 255, 305, 27};
 	for (new j = 1; j <= JOB_COUNT; j++)
 	{
-		Npc_SeedRow("Employeur", skins[j % 8], NPC_ROLE_JOB, 1, g_Jobs[j][jbX] + 1.3, g_Jobs[j][jbY], g_Jobs[j][jbZ], 90.0);
+		Npc_SeedRow("Employeur", 17, NPC_ROLE_JOB, 1, g_Jobs[j][jbX] + 1.3, g_Jobs[j][jbY], g_Jobs[j][jbZ], 90.0);
 	}
 	for (new k = 0; k < g_ShopCount; k++)
 		Npc_SeedRow("Vendeur", 211, NPC_ROLE_VENDOR, 6, g_Shops[k][shX] + 1.3, g_Shops[k][shY], g_Shops[k][shZ], 90.0);

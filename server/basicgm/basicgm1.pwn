@@ -24216,6 +24216,7 @@ public OnPlayerConnect(playerid)
 
 public OnPlayerDisconnect(playerid, reason)
 {
+	Cw_SaveLastPos(playerid);   // [v23] derniere connexion
 	Rp_OnDisconnect(playerid);   // tablette RP
 	Law_OnDisconnect(playerid);
 	Svc_OnDisconnect(playerid);
@@ -24276,10 +24277,118 @@ public Cw_PlaceSpawnDo(playerid, kind)
 	}
 	else
 	{
+		if (Spawn_HasChoice(playerid)) { Spawn_ShowMenu(playerid); return 1; }   // [v23] maison / derniere connexion / famille / lieux de depart
 		SetPlayerPos(playerid, 1958.33, -2181.69, 13.55);   // aeroport de Los Santos
 		SetPlayerFacingAngle(playerid, 90.0);
 	}
 	SetCameraBehindPlayer(playerid);
+	return 1;
+}
+
+// ============================================================
+//  [v23] Choix du lieu d'apparition a la connexion
+// ============================================================
+#define SPAWN_DIALOG   9777
+
+stock Spawn_Db()
+{
+	if (g_AuthDB != DB:0) db_free_result(db_query(g_AuthDB, "CREATE TABLE IF NOT EXISTS lastpos (name TEXT PRIMARY KEY COLLATE NOCASE, x REAL, y REAL, z REAL, a REAL)"));
+	return 1;
+}
+
+stock Cw_SaveLastPos(playerid)
+{
+	if (!g_AuthLogged[playerid] || g_AuthDB == DB:0) return 0;
+	if (GetPlayerInterior(playerid) != 0 || GetPlayerVirtualWorld(playerid) != 0) return 0;
+	new Float:x, Float:y, Float:z, Float:a, name[MAX_PLAYER_NAME + 1], q[220];
+	GetPlayerPos(playerid, x, y, z);
+	GetPlayerFacingAngle(playerid, a);
+	if (z < -50.0 || z > 900.0) return 0;
+	GetPlayerName(playerid, name, sizeof name);
+	Spawn_Db();
+	format(q, sizeof q, "INSERT OR REPLACE INTO lastpos (name, x, y, z, a) VALUES ('%s', %f, %f, %f, %f)", name, x, y, z, a);
+	db_free_result(db_query(g_AuthDB, q));
+	return 1;
+}
+
+stock Spawn_GetLast(playerid, &Float:x, &Float:y, &Float:z, &Float:a)
+{
+	if (g_AuthDB == DB:0) return 0;
+	new name[MAX_PLAYER_NAME + 1], q[140], f[24];
+	GetPlayerName(playerid, name, sizeof name);
+	Spawn_Db();
+	format(q, sizeof q, "SELECT x, y, z, a FROM lastpos WHERE name = '%s'", name);
+	new DBResult:res = db_query(g_AuthDB, q);
+	if (res == DBResult:0) return 0;
+	new ok = 0;
+	if (db_num_rows(res) > 0)
+	{
+		db_get_field(res, 0, f, sizeof f); x = floatstr(f);
+		db_get_field(res, 1, f, sizeof f); y = floatstr(f);
+		db_get_field(res, 2, f, sizeof f); z = floatstr(f);
+		db_get_field(res, 3, f, sizeof f); a = floatstr(f);
+		ok = 1;
+	}
+	db_free_result(res);
+	return ok;
+}
+
+stock Spawn_MyHouse(playerid)
+{
+	for (new i = 0; i < g_HouseCount; i++) if (House_IsMine(playerid, i)) return i;
+	return -1;
+}
+
+stock Spawn_HasChoice(playerid)
+{
+	new Float:x, Float:y, Float:z, Float:a;
+	return (Spawn_MyHouse(playerid) != -1 || Spawn_GetLast(playerid, x, y, z, a));
+}
+
+stock Spawn_ShowMenu(playerid)
+{
+	ShowPlayerDialog(playerid, SPAWN_DIALOG, DIALOG_STYLE_LIST, "Ou veux-tu apparaitre ?", "Maison\nDerniere connexion\nFamille\nLieux de depart", "Choisir", "Aeroport");
+	return 1;
+}
+
+stock Spawn_AtAirport(playerid)
+{
+	SetPlayerInterior(playerid, 0);
+	SetPlayerVirtualWorld(playerid, 0);
+	SetPlayerPos(playerid, 1958.33, -2181.69, 13.55);
+	SetPlayerFacingAngle(playerid, 90.0);
+	SetCameraBehindPlayer(playerid);
+	return 1;
+}
+
+stock Spawn_OnDialog(playerid, dialogid, response, listitem)
+{
+	if (dialogid != SPAWN_DIALOG) return 0;
+	if (!response || listitem == 3) { Spawn_AtAirport(playerid); return 1; }
+	if (listitem == 0)
+	{
+		new h = Spawn_MyHouse(playerid);
+		if (h == -1) { SendClientMessage(playerid, 0xFF4444FF, "Tu n'as pas de maison pour l'instant."); Spawn_ShowMenu(playerid); return 1; }
+		SetPlayerInterior(playerid, 0);
+		SetPlayerVirtualWorld(playerid, 0);
+		SetPlayerPos(playerid, g_HouseDoor[h][0], g_HouseDoor[h][1], g_HouseDoor[h][2] + 0.3);
+		SetPlayerFacingAngle(playerid, g_HouseDoor[h][3]);
+		SetCameraBehindPlayer(playerid);
+		return 1;
+	}
+	if (listitem == 1)
+	{
+		new Float:x, Float:y, Float:z, Float:a;
+		if (!Spawn_GetLast(playerid, x, y, z, a)) { SendClientMessage(playerid, 0xFF4444FF, "Aucune derniere position enregistree."); Spawn_ShowMenu(playerid); return 1; }
+		SetPlayerInterior(playerid, 0);
+		SetPlayerVirtualWorld(playerid, 0);
+		SetPlayerPos(playerid, x, y, z + 0.3);
+		SetPlayerFacingAngle(playerid, a);
+		SetCameraBehindPlayer(playerid);
+		return 1;
+	}
+	SendClientMessage(playerid, 0xFF4444FF, "Pas de maison familiale pour l'instant.");
+	Spawn_ShowMenu(playerid);
 	return 1;
 }
 public OnPlayerSpawn(playerid)
@@ -24611,6 +24720,7 @@ public OnVehicleStreamOut(vehicleid, forplayerid)
 
 public OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
 {
+	if (Spawn_OnDialog(playerid, dialogid, response, listitem)) return 1;   // [v23] choix du lieu d'apparition
 	if (Aide_OnDialog(playerid, dialogid, response, listitem)) return 1;
 	if (Ui_OnDialog(playerid, dialogid, response, inputtext)) return 1;
 	if (Gar_OnDialog(playerid, dialogid, response)) return 1;   // [GARAGE PRO] vente entre joueurs

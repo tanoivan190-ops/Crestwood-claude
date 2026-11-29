@@ -322,6 +322,24 @@ stock Npc_SeedDefault()
 {
 	if (g_NpcDB == DB:0) return 0;
 	if (Cw_OnceDB(g_NpcDB, "npc_job_skin17")) Npc_Exec("UPDATE npcs SET skin = 17 WHERE role = 8");   // [v23] employeurs : skin 17
+	// [v23c] les PNJ par defaut etaient decales de 1.3 m (parfois dans un mur) : on les remet pile sur le point
+	if (Cw_OnceDB(g_NpcDB, "default_npcs_v23c"))
+	{
+		new q[200];
+		for (new j = 1; j <= JOB_COUNT; j++)
+		{
+			format(q, sizeof q, "DELETE FROM npcs WHERE role = 8 AND abs(x - %f) < 0.05 AND abs(y - %f) < 0.05", g_Jobs[j][jbX] + 1.3, g_Jobs[j][jbY]);
+			Npc_Exec(q);
+			Npc_SeedRow(g_Jobs[j][jbName], 17, NPC_ROLE_JOB, 1, g_Jobs[j][jbX], g_Jobs[j][jbY], g_Jobs[j][jbZ], 90.0);
+		}
+		for (new k = 0; k < g_ShopCount; k++)
+		{
+			format(q, sizeof q, "DELETE FROM npcs WHERE role = 6 AND abs(x - %f) < 0.05 AND abs(y - %f) < 0.05", g_Shops[k][shX] + 1.3, g_Shops[k][shY]);
+			Npc_Exec(q);
+			Npc_SeedRow("Vendeur", 211, NPC_ROLE_VENDOR, 6, g_Shops[k][shX], g_Shops[k][shY], g_Shops[k][shZ], 90.0);
+		}
+		return 1;
+	}
 	if (!Cw_OnceDB(g_NpcDB, "default_npcs_v23b")) return 0;
 	new const skins[8] = {50, 16, 8, 202, 253, 255, 305, 27};
 	for (new j = 1; j <= JOB_COUNT; j++)
@@ -1475,4 +1493,18 @@ stock Npc_OnCommand(playerid, const cmdtext[])
 	}
 	Npc_AdminAction(playerid, action, a1, arg, msg, sizeof msg, ok);
 	return Npc_Msg(playerid, ok ? NPC_COL_OK : NPC_COL_ERR, msg), 1;
+}
+
+// [v23c] quand un siege de job est deplace (/points), son PNJ employeur suit
+stock Npc_FollowSeats()
+{
+	if (g_NpcDB == DB:0) return 0;
+	new q[220];
+	for (new j = 1; j <= JOB_COUNT; j++)
+	{
+		if (!g_JobPlaced[j]) continue;
+		format(q, sizeof q, "UPDATE npcs SET x = %f, y = %f, z = %f WHERE role = 8 AND name = '%s'", g_Jobs[j][jbX], g_Jobs[j][jbY], g_Jobs[j][jbZ], g_Jobs[j][jbName]);
+		Npc_Exec(q);
+	}
+	return Npc_Load();
 }

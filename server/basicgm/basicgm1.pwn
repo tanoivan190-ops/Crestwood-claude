@@ -8011,6 +8011,7 @@ stock Job_RefreshSeats()
 		format(label, sizeof label, "{FFCC33}%s\n{FFFFFF}Touche la main : contrat de travail", g_Jobs[j][jbName]);
 		g_JobLabel[j] = Cw_Label(label, 0xFFFFFFFF, g_Jobs[j][jbX], g_Jobs[j][jbY], g_Jobs[j][jbZ] + 0.6, 15.0, 0, 1);
 	}
+	Npc_FollowSeats();
 	return 1;
 }
 

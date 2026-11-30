@@ -1873,6 +1873,21 @@ float (*CDraw__SetFOV)(float thiz, float a2);
 float CDraw__SetFOV_hook(float thiz, float a2)
 {
     float tmp = (float)((float)((float)(*(float *)&*(float *)(g_libGTASA + (VER_x32 ? 0x00A26A90 : 0xCC7F00)) - 1.3333) * 11.0) / 0.44444) + thiz;
+    // [v23] effet de vitesse : le champ de vision s'elargit en douceur quand on accelere en voiture (+ jusqu'a 12 deg a ~180 km/h)
+    {
+        static float s_fovExtra = 0.0f;
+        float target = 0.0f;
+        CPedGTA* pPedGta = GamePool_FindPlayerPed();
+        if (pPedGta && pPedGta->pVehicle)
+        {
+            CVehicleGTA* pVehGta = (CVehicleGTA*)pPedGta->pVehicle;
+            const float sp = sqrtf(pVehGta->m_vecMoveSpeed.x * pVehGta->m_vecMoveSpeed.x + pVehGta->m_vecMoveSpeed.y * pVehGta->m_vecMoveSpeed.y);   // 1.0 ~ 180 km/h
+            target = sp * 12.0f;
+            if (target > 12.0f) target = 12.0f;
+        }
+        s_fovExtra += (target - s_fovExtra) * 0.06f;
+        tmp += s_fovExtra;
+    }
     if(tmp > 100) tmp = 100.0;
     *(float *)(g_libGTASA + (VER_x32 ? 0x006B1CB8 : 0x88E6BC)) = tmp;
     return thiz;

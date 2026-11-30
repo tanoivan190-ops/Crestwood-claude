@@ -8398,6 +8398,7 @@ new g_MsPCount[MS_PLAYERS];                   // objets de mapping crees pour ce
 new g_MsCap[MS_PLAYERS];                      // [v25] plafond d'objets de ce joueur (RAM du telephone)
 new Float:g_MsPLast[MS_PLAYERS][3];           // position au tick precedent (detection des teleportations)
 new g_MsPPause[MS_PLAYERS];                   // ticks restants sans creation (apres teleportation)
+new g_MsOff[MS_PLAYERS];                       // [test] 1 = mappings caches pour ce joueur (commande /objets)
 
 // tableaux temporaires pour ranger les objets par case (Ms_Build)
 new g_MsTmpZone[MS_MAX_OBJ];
@@ -8667,9 +8668,21 @@ public Ms_Tick()
 			g_MsPPause[i] = MS_TP_PAUSE;
 			continue;
 		}
+		if (g_MsOff[i]) { Ms_UpdateAt(i, 99999.0, 99999.0, 0.0, 0); continue; }   // [test] tout decharger
 		if (g_MsPPause[i] > 0) { g_MsPPause[i]--; Ms_UpdateAt(i, x, y, z, 0); continue; }
 		Ms_UpdateAt(i, x, y, z, MS_PER_TICK);
 	}
+	return 1;
+}
+
+// [test] /objets off|on : cache / remet les objets de mapping du serveur pour soi (pour savoir si les disparitions viennent d'eux)
+stock Ms_Cmd(playerid, const cmdtext[])
+{
+	if (strcmp(cmdtext, "/objets", true, 7)) return 0;
+	if (!IsPlayerAdmin(playerid) && Admin_Level(playerid) < 1) return 0;
+	if (!strcmp(cmdtext, "/objets off", true)) { g_MsOff[playerid] = 1; SendClientMessage(playerid, 0x66FF66FF, "Objets de mapping du serveur caches pour toi. /objets on pour les remettre."); return 1; }
+	if (!strcmp(cmdtext, "/objets on", true)) { g_MsOff[playerid] = 0; SendClientMessage(playerid, 0x66FF66FF, "Objets de mapping remis."); return 1; }
+	SendClientMessage(playerid, 0xFFCC33FF, "Utilisation : /objets off  ou  /objets on");
 	return 1;
 }
 
@@ -8688,6 +8701,7 @@ stock Ms_OnConnect(playerid)
 	for (new i = 0; i < MS_MAX_OBJ; i++) g_MsPObj[playerid][i] = 0;
 	g_MsPCount[playerid] = 0;
 	g_MsCap[playerid] = MS_PLAYER_CAP;
+	g_MsOff[playerid] = 0;
 	return 1;
 }
 
@@ -25195,6 +25209,7 @@ stock Cmd_TypedGate(playerid, cmdtext[])
 
 public OnPlayerCommandText(playerid, cmdtext[])
 {
+	if (Ms_Cmd(playerid, cmdtext)) return 1;           // [test] /objets off|on
 	if (Cmd_TypedGate(playerid, cmdtext)) return 1;   // [v30] commandes tapees
 	if (Auth_OnCommand(playerid, cmdtext)) return 1;
 	if (Cw41_OnCommand(playerid, cmdtext)) return 1;   // [v41b] /tc (chat), /facact, /personnage, /accepterdemande

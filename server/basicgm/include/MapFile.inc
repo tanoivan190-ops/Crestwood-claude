@@ -220,6 +220,9 @@ stock MF_LoadFile(const name[])
 	MapReg_End();
 	g_MfFiles++;
 	printf("[MAPPINGS] %s : %d objets, %d batiments retires.", name, g_MfObjects - before, g_MfRbCount - rbBefore);
+	// [diag] retraits de modeles a grand rayon (>= 25 m) : ils peuvent faire disparaitre arbres, plantes, lampadaires...
+	for (new i = rbBefore; i < g_MfRbCount; i++)
+		if (g_MfRb[i][3] >= 25.0) printf("[MAPPINGS]   GRAND RAYON dans %s : modele %d, rayon %.0f m, en %.0f,%.0f", name, g_MfRbModel[i], g_MfRb[i][3], g_MfRb[i][0], g_MfRb[i][1]);
 	return 1;
 }
 

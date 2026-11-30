@@ -324,6 +324,8 @@ stock Npc_SeedDefault()
 	if (g_NpcDB == DB:0) return 0;
 	// [v23] doublons : deux PNJ du meme role a moins de 3 m l'un de l'autre -> on n'en garde qu'un
 	if (Cw_OnceDB(g_NpcDB, "npc_dedupe_v23e")) Npc_Exec("DELETE FROM npcs WHERE rowid IN (SELECT a.rowid FROM npcs a JOIN npcs b ON a.role = b.role AND a.interior = b.interior AND a.vw = b.vw AND a.rowid > b.rowid AND abs(a.x - b.x) < 3.0 AND abs(a.y - b.y) < 3.0)");
+	// [v23f] retire les vendeurs poses DANS les superettes (plantage du client a l'entree : skin 211 dans l'interieur)
+	if (Cw_OnceDB(g_NpcDB, "npc_no_shop_interior_v23f")) Npc_Exec("DELETE FROM npcs WHERE interior != 0 AND skin = 211");
 	if (Cw_OnceDB(g_NpcDB, "npc_job_skin17")) Npc_Exec("UPDATE npcs SET skin = 17 WHERE role = 8");   // [v23] employeurs : skin 17
 	// [v23c] les PNJ par defaut etaient decales de 1.3 m (parfois dans un mur) : on les remet pile sur le point
 	if (Cw_OnceDB(g_NpcDB, "default_npcs_v23c"))
@@ -356,7 +358,7 @@ stock Npc_SeedDefault()
 		for (new k = 0; k < sizeof(g_IntPre); k++)
 		{
 			new skin = 0;
-			if (!strcmp(g_IntPre[k][ipCat], "Boutique", true)) skin = 211;                 // employee de superette
+			// [v23f] pas de vendeur dans les superettes : le client plantait en chargeant le skin 211 a l'entree (logcat)
 			else if (!strcmp(g_IntPre[k][ipCat], "Armes", true)) skin = 179;               // vendeur Ammu-Nation
 			else if (!strcmp(g_IntPre[k][ipName], "Pizza Idlewood", true)) skin = 155;     // pizzaiolo
 			else if (!strcmp(g_IntPre[k][ipName], "Burger", true, 6)) skin = 205;         // Burger Shot

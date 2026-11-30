@@ -708,7 +708,8 @@
 
   function renderEngine() {
     if (!engineButton) return;
-    engineButton.hidden = !(state.engineVisible || state.hudEditing);
+    // [v23] bouton d'allumage : visible seulement dans un vehicule dont le moteur est eteint, disparait apres l'allumage
+    engineButton.hidden = !((state.inVehicle && !state.engineOn) || state.hudEditing);
     engineButton.classList.toggle("engine-on", state.engineOn);
     engineButton.setAttribute("aria-label", state.engineOn ? "Éteindre le moteur" : "Démarrer le moteur");
     window.setTimeout(syncTouchBounds, 0);
@@ -866,7 +867,7 @@
   }
 
   function sendEngineAction(action = "toggle") {
-    if (state.hudEditing || !state.engineVisible) return;
+    if (state.hudEditing) return;
     if (bridge?.engineAction) {
       bridge.engineAction(action);
       return;
@@ -2271,7 +2272,7 @@
     if (data.thirst !== undefined && chg("thirst", clampPercent(data.thirst))) statusDirty = true;
     if ((data.energy !== undefined || data.oxygen !== undefined) && chg("energy", clampPercent(data.energy ?? data.oxygen))) statusDirty = true;
     if ((data.armour !== undefined || data.armor !== undefined) && chg("armour", clampPercent(data.armour ?? data.armor))) statusDirty = true;
-    if ((data.inVehicle !== undefined || data.vehicle !== undefined) && chg("inVehicle", clampInt(data.inVehicle ?? data.vehicle) > 0)) drivingDirty = true;
+    if ((data.inVehicle !== undefined || data.vehicle !== undefined) && chg("inVehicle", clampInt(data.inVehicle ?? data.vehicle) > 0)) { drivingDirty = true; engineDirty = true; }
     if ((data.speed !== undefined || data.speedKmh !== undefined) && chg("speed", clampInt(data.speed ?? data.speedKmh, 0, 999))) drivingDirty = true;
     if ((data.vehicleHealth !== undefined || data.carHealth !== undefined) && chg("vehicleHealth", clampPercent(data.vehicleHealth ?? data.carHealth))) drivingDirty = true;
     if ((data.fuel !== undefined || data.gas !== undefined) && chg("fuel", clampPercent(data.fuel ?? data.gas))) drivingDirty = true;

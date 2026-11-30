@@ -4,105 +4,77 @@
 <meta charset="utf-8">
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vehicle Speedometer - Crestwood RP</title>
+<title>Compteur - Crestwood RP</title>
 <style>
-:root{color-scheme:dark;--fond:rgba(10,14,28,.82);--bord:rgba(255,255,255,.12)}
-*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Roboto,sans-serif;user-select:none}
+:root{color-scheme:dark;--bleu:#2EA8FF}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Orbitron,'Segoe UI',Roboto,Arial,sans-serif;user-select:none}
 html,body{background:transparent;width:100vw;height:100vh;overflow:hidden}
-.veh-container{position:absolute;left:50%;bottom:4px;margin-left:-150px;width:300px;background:var(--fond);border:1px solid var(--bord);
-  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:18px;padding:7px 12px 8px;box-shadow:0 8px 24px rgba(0,0,0,.6);
-  display:flex;flex-direction:column;gap:5px;transition:transform .35s,opacity .3s;transform:translateY(60px);opacity:0}
-.veh-container.active{transform:none;opacity:1}
-.veh-icons{display:flex;justify-content:center;gap:14px}
-.veh-icon-badge{width:15px;height:15px;opacity:.28;transition:opacity .3s,color .3s}
-.veh-icon-badge svg{width:100%;height:100%;fill:currentColor}
-.veh-icon-badge.on{opacity:1;filter:drop-shadow(0 0 5px currentColor)}
-.veh-row{display:flex;align-items:center;gap:10px}
-.mini-stat-item{flex:1;display:flex;align-items:center;gap:5px}
-.mini-stat-icon{width:13px;height:13px;flex:none}.mini-stat-icon svg{width:100%;height:100%;fill:currentColor}
-.mini-stat-bar-bg{flex:1;height:5px;background:rgba(255,255,255,.12);border-radius:6px;overflow:hidden}
-.mini-stat-bar-fill{height:100%;border-radius:6px;transition:width .3s}
-.speed{display:flex;align-items:baseline;gap:4px;min-width:96px;justify-content:center}
-.speed-num{font-size:2rem;font-weight:900;color:#fff;line-height:1;text-shadow:0 0 12px rgba(255,255,255,.35)}
-.speed-unit{font-size:.62rem;font-weight:800;color:#94a3b8;letter-spacing:1px}
-.speed-track{height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
-.speed-fill{height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#4d8dff,#9b6bff 60%,#ef4444);transition:width .25s}
+/* [v23] compteur compact (nouveau design) : 300 x 92 px */
+.veh{position:absolute;left:50%;bottom:2px;margin-left:-150px;width:300px;height:92px;color:#fff;
+  transition:transform .35s,opacity .3s;transform:translateY(50px);opacity:0}
+.veh.active{transform:none;opacity:1}
+svg.dial{position:absolute;left:0;top:0;width:300px;height:92px;overflow:visible}
+.track{fill:none;stroke:rgba(255,255,255,.12);stroke-width:7;stroke-linecap:round}
+.progress{fill:none;stroke:var(--bleu);stroke-width:7;stroke-linecap:round;
+  filter:drop-shadow(0 0 5px rgba(46,168,255,.75));transition:stroke-dashoffset .15s linear}
+.side{fill:none;stroke:rgba(255,255,255,.10);stroke-width:3;stroke-linecap:round}
+.center{position:absolute;left:0;width:300px;top:30px;text-align:center}
+.speed{font-weight:900;font-size:34px;line-height:1;letter-spacing:-1px;text-shadow:0 2px 10px #000}
+.kmh{margin-top:3px;font-weight:600;font-size:8px;line-height:1;color:#9ba1aa;letter-spacing:3px}
+.chips{position:absolute;left:0;width:300px;bottom:0;display:flex;justify-content:center;gap:8px}
+.chip{height:18px;min-width:34px;padding:0 7px;border-radius:7px;display:flex;align-items:center;justify-content:center;gap:5px;
+  background:rgba(15,18,23,.78);border:1px solid rgba(255,255,255,.08);font-weight:600;font-size:8px;color:#9da4ad}
+.chip svg{width:11px;height:11px;fill:currentColor}
+.chip.on{color:#2EA8FF;border-color:rgba(46,168,255,.55)}
+.chip.ok{color:#22c55e;border-color:rgba(34,197,94,.55)}
+.chip.warn{color:#f97316;border-color:rgba(249,115,22,.55)}
+.chip.bad{color:#ef4444;border-color:rgba(239,68,68,.55)}
+.chip.fuel{color:#fff}
 </style>
 </head>
 <body>
-<div class="veh-container" id="vehBox">
-  <div class="veh-icons">
-    <span class="veh-icon-badge on" id="badgeMoteur" style="color:#22c55e" title="Moteur">
-        <svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.22.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.85 7h10.29l1.04 3H5.81l1.04-3zM19 17H5v-4.66l.12-.34h13.77l.12.34V17z"/></svg>
-      </span>
-      <span class="veh-icon-badge on" id="badgeCeinture" style="color:#f97316" title="Ceinture">
-        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2m0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8m.5-13h-2v6l5.25 3.15.75-1.23-4-2.42z"/></svg>
-      </span>
-      <span class="veh-icon-badge on" id="badgeVerrou" style="color:#ef4444" title="Verrouillage">
-        <svg id="svgVerrou" viewBox="0 0 24 24"><path d="M12 17a2 2 0 1 0 0-4 2 2 0 0 0 0 4m6-6h-1V8a5 5 0 0 0-10 0v3H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2m-6-6a3 3 0 0 1 3 3v3H9V8a3 3 0 0 1 3-3z"/></svg>
-      </span>
-      <span class="veh-icon-badge on" id="badgePhare" style="color:#eab308" title="Phares">
-        <svg viewBox="0 0 24 24"><path d="M12 6c-3.3 0-6 2.7-6 6s2.7 6 6 6 6-2.7 6-6-2.7-6-6-6m-9 1h3v2H3V7m0 8h3v2H3v-2m-1-4h4v2H2v-2z"/></svg>
-      </span>
-    </div>
-  <div class="veh-row">
-    <div class="mini-stat-item"><span class="mini-stat-icon" style="color:#eab308">
-        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2m-2 10h-2v4h-2v-4H9V7h8v6z"/></svg>
-      </span><div class="mini-stat-bar-bg"><div class="mini-stat-bar-fill" id="barEssence" style="width:80%;background:#eab308"></div></div></div>
-    <div class="speed"><span class="speed-num" id="valVitesse">0</span><span class="speed-unit">KM/H</span></div>
-    <div class="mini-stat-item"><span class="mini-stat-icon" style="color:#22c55e">
-        <svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.22.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.85 7h10.29l1.04 3H5.81l1.04-3zM19 17H5v-4.66l.12-.34h13.77l.12.34V17z"/></svg>
-      </span><div class="mini-stat-bar-bg"><div class="mini-stat-bar-fill" id="barMoteur" style="width:95%;background:#22c55e"></div></div></div>
+<div class="veh" id="vehBox">
+  <svg class="dial" viewBox="0 0 300 92">
+    <path class="side" d="M32 62 A170 170 0 0 1 50 38"/>
+    <path class="side" d="M250 38 A170 170 0 0 1 268 62"/>
+    <path class="track" d="M52 62 A150 150 0 0 1 248 62"/>
+    <path id="speedArc" class="progress" d="M52 62 A150 150 0 0 1 248 62" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+  </svg>
+  <div class="center"><div class="speed" id="valVitesse">0</div><div class="kmh">KM/H</div></div>
+  <div class="chips">
+    <div class="chip fuel" id="chipFuel" title="Essence"><svg viewBox="0 0 24 24"><path d="M19.77 7.23l.01-.01-3.72-3.72L15 4.56l2.11 2.11A2.5 2.5 0 0 0 16 9.5 2.5 2.5 0 0 0 18.5 12c.36 0 .7-.08 1-.21v7.71c0 .55-.45 1-1 1s-1-.45-1-1V14a2 2 0 0 0-2-2h-1V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v16h10V13.5h1.5v5.5a2.5 2.5 0 0 0 5 0V9c0-.69-.28-1.32-.73-1.77zM12 10H6V5h6v5z"/></svg><span id="valEssence">--</span></div>
+    <div class="chip" id="badgeMoteur" title="Moteur"><svg viewBox="0 0 24 24"><path d="M7 8h9l2 3h2v5h-3l-1 2H7v-2H4v-6h3V8zm2-3h4v2H9V5z"/></svg></div>
+    <div class="chip" id="badgeCeinture" title="Ceinture"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM8 10l-1 11h2l1-5h4l1 5h2l-1-11H8z"/></svg></div>
+    <div class="chip" id="badgeVerrou" title="Verrouillage"><svg id="svgVerrou" viewBox="0 0 24 24"><path id="pLock" d=""/></svg></div>
+    <div class="chip" id="badgePhare" title="Phares"><svg viewBox="0 0 24 24"><path d="M12 6c-3.3 0-6 2.7-6 6s2.7 6 6 6 6-2.7 6-6-2.7-6-6-6zM2 7h3v2H2V7zm0 8h3v2H2v-2zm-1-4h4v2H1v-2z"/></svg></div>
   </div>
-  <div class="speed-track"><div class="speed-fill" id="speedFill"></div></div>
 </div>
 <script>
-const SVG_LOCK_CLOSED = '<path d="M12 17a2 2 0 1 0 0-4 2 2 0 0 0 0 4m6-6h-1V8a5 5 0 0 0-10 0v3H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2m-6-6a3 3 0 0 1 3 3v3H9V8a3 3 0 0 1 3-3z"/>';
-const SVG_LOCK_OPEN = '<path d="M12 17a2 2 0 1 0 0-4 2 2 0 0 0 0 4m6-6h-7V8a3 3 0 0 1 6 0h2a5 5 0 0 0-10 0v3H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2z"/>';
-
-const MAX_S = 240, MAX_O = 84.82, MIN_O = 339.29;
-function setVitesseCirculaire(v) {
-  const x = Math.min(MAX_S, Math.max(0, v));
+const LOCK_CLOSED = 'M12 17a2 2 0 1 0 0-4 2 2 0 0 0 0 4m6-6h-1V8a5 5 0 0 0-10 0v3H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2m-6-6a3 3 0 0 1 3 3v3H9V8a3 3 0 0 1 3-3z';
+const LOCK_OPEN = 'M12 17a2 2 0 1 0 0-4 2 2 0 0 0 0 4m6-6h-7V8a3 3 0 0 1 6 0h2a5 5 0 0 0-10 0v3H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2z';
+const MAX_S = 240;
+function setCls(id, cls) { const el = document.getElementById(id); el.className = 'chip' + (cls ? ' ' + cls : ''); }
+function setVitesse(v) {
+  const x = Math.min(MAX_S, Math.max(0, Math.round(v)));
   document.getElementById('valVitesse').textContent = x;
-  document.getElementById('speedFill').style.width = (x / MAX_S * 100) + '%';
+  document.getElementById('speedArc').style.strokeDashoffset = 100 - (x / MAX_S) * 100;
 }
-
 function majVehicule(d) {
   const b = document.getElementById('vehBox');
   if (!d || !d.enVoiture) { b.classList.remove('active'); return; }
   b.classList.add('active');
-  
-  
-  if (d.vitesse !== undefined) setVitesseCirculaire(d.vitesse);
-  if (d.essence !== undefined) document.getElementById('barEssence').style.width = Math.min(100, Math.max(0, d.essence)) + '%';
-  if (d.moteur !== undefined) document.getElementById('barMoteur').style.width = Math.min(100, Math.max(0, d.moteur)) + '%';
-
-  const s = (i, e) => { const el = document.getElementById(i); if (e) el.classList.add('on'); else el.classList.remove('on'); };
-  s('badgeMoteur', d.moteurAllume);
-  s('badgePhare', d.pharesAllumes);
-
-  const badgeCeinture = document.getElementById('badgeCeinture');
-  if(d.ceinture){
-    badgeCeinture.style.color = '#22c55e';
-    badgeCeinture.classList.add('on');
-  } else {
-    badgeCeinture.style.color = '#f97316';
-    badgeCeinture.classList.add('on');
+  if (d.vitesse !== undefined) setVitesse(d.vitesse);
+  if (d.essence !== undefined) {
+    const f = Math.min(100, Math.max(0, Number(d.essence) || 0));
+    document.getElementById('valEssence').textContent = Math.round(f) + '%';
+    document.getElementById('chipFuel').className = 'chip fuel' + (f < 15 ? ' bad' : '');
   }
-
-  const badgeVerrou = document.getElementById('badgeVerrou');
-  const svgVerrou = document.getElementById('svgVerrou');
-  if (d.verrouille) {
-    svgVerrou.innerHTML = SVG_LOCK_CLOSED;
-    badgeVerrou.style.color = '#ef4444';
-    badgeVerrou.classList.add('on');
-  } else {
-    svgVerrou.innerHTML = SVG_LOCK_OPEN;
-    badgeVerrou.style.color = '#22c55e';
-    badgeVerrou.classList.add('on');
-  }
+  setCls('badgeMoteur', d.moteurAllume ? 'ok' : '');
+  setCls('badgePhare', d.pharesAllumes ? 'on' : '');
+  setCls('badgeCeinture', d.ceinture ? 'ok' : 'warn');
+  document.getElementById('pLock').setAttribute('d', d.verrouille ? LOCK_CLOSED : LOCK_OPEN);
+  setCls('badgeVerrou', d.verrouille ? 'bad' : 'ok');
 }
-
 window.addEventListener('message', function(e){
   const m = e.data;
   if (!m || !m.hud) return;
@@ -118,6 +90,7 @@ window.addEventListener('message', function(e){
     pharesAllumes: !!m.lights
   });
 });
+document.getElementById('pLock').setAttribute('d', LOCK_OPEN);
 </script>
 </body>
 </html>

@@ -17,6 +17,7 @@
 //  Charge au demarrage du serveur : redemarre (ou gmx) apres avoir ajoute un fichier.
 // ============================================================
 
+#define MF_MTA_MAX_RADIUS     12.0        // rayon maximum d'un retrait de batiment venant d'une carte MTA (m)
 #define MF_MAX_RB             900         // batiments retires (limite SA-MP : 1000 par joueur)
 #define MF_LINE               640
 
@@ -139,6 +140,9 @@ stock MF_ParseLine(const line[])
 		MF_Attr(line, "model", m, sizeof m);
 		MF_Attr(line, "lodModel", lod, sizeof lod);
 		new Float:x = MF_AttrF(line, "posX"), Float:y = MF_AttrF(line, "posY"), Float:z = MF_AttrF(line, "posZ"), Float:r = MF_AttrF(line, "radius");
+		// [v23] les cartes MTA donnent des rayons de 35 a 140 m : ils retiraient tous les batiments du meme modele alentour
+		// (batiments, plantes, decor qui disparaissaient). On limite : le point donne est celui de l'objet a retirer.
+		if (r > MF_MTA_MAX_RADIUS) r = MF_MTA_MAX_RADIUS;
 		MF_AddRemove(strval(m), x, y, z, r);
 		if (strval(lod) > 0) MF_AddRemove(strval(lod), x, y, z, r);
 		return 1;

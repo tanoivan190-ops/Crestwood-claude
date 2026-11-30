@@ -358,7 +358,7 @@ stock Npc_SeedDefault()
 		for (new k = 0; k < sizeof(g_IntPre); k++)
 		{
 			new skin = 0;
-			// [v23f] pas de vendeur dans les superettes : le client plantait en chargeant le skin 211 a l'entree (logcat)
+			if (false) skin = 0;   // [v23f] pas de vendeur dans les superettes : le client plantait en chargeant le skin 211 a l'entree (logcat)
 			else if (!strcmp(g_IntPre[k][ipCat], "Armes", true)) skin = 179;               // vendeur Ammu-Nation
 			else if (!strcmp(g_IntPre[k][ipName], "Pizza Idlewood", true)) skin = 155;     // pizzaiolo
 			else if (!strcmp(g_IntPre[k][ipName], "Burger", true, 6)) skin = 205;         // Burger Shot

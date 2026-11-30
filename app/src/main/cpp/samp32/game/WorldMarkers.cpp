@@ -674,6 +674,8 @@ void WorldMarkers::Render(ImGuiRenderer* renderer)
             const bool violet = (m.type == 8 || m.type == 9);
             GroundRing(dl, m, violet ? 0.9f : 0.55f, violet ? Col(176, 96, 255, 0.95f * alpha) : Col(255, 255, 255, 0.75f * alpha), std::fmax(1.5f, ppm * (violet ? 0.06f : 0.04f)));
             GroundRing(dl, m, (violet ? 0.9f : 0.55f) + 0.25f * pulse, violet ? Col(176, 96, 255, 0.55f * (1.0f - pulse) * alpha) : Col(59, 130, 255, 0.4f * (1.0f - pulse) * alpha), std::fmax(1.0f, ppm * 0.03f));
+            // [v23] boutiques, banques, emplois, garage, pompes, locations : le rond seulement (rien au-dessus, tout est sur la carte)
+            if (m.type == 1 || m.type == 2 || m.type == 4 || m.type == 6 || m.type == 7 || m.type == 16 || m.type == 17 || m.type == 19) continue;
             ImVec2 c;
             float dc;
             const float bob = std::sin(t * 2.0f) * 0.06f;

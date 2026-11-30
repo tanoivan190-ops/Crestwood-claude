@@ -15926,7 +15926,8 @@ stock MapObj_OnInit()
 	MapReg_Begin("Bureau Glenpark");            MapImp_BureauGlenpark(); MapReg_End();
 	MapReg_Begin("Mini-banque");                MapImp_MiniBanque();     MapReg_End();
 	MapReg_Begin("Cyber cafe");                 MapImp_CyberCafe();      MapReg_End();
-	MapReg_Begin("Station Idlewood");            MapImp_IdlewoodGST();    MapReg_End();
+	// [desactive] Station Idlewood (map ajoutee le 30/11) : retiree, des elements du quartier disparaissaient
+	// MapReg_Begin("Station Idlewood"); MapImp_IdlewoodGST(); MapReg_End();
 	// [v21] plus besoin de recompiler : /mapdata on (staff) cree scriptfiles/mappings/data_ok.txt, actif au redemarrage
 	g_MapData = MapData_Next();
 	if (g_MapData)
@@ -15953,7 +15954,7 @@ stock MapObj_OnConnect(playerid)
 	MapObj_RemoveBuildings(playerid);
 	MapObj_CityHallRemove(playerid);
 	MapImp_RemoveBuildings(playerid);
-	MapImp_RemoveIdlewood(playerid);
+	// MapImp_RemoveIdlewood(playerid);   // [desactive] voir ci-dessus
 	if (g_MapData) MapImp_RemoveBuildingsData(playerid);   // [v21] decide au demarrage
 	MapHopital_OnConnect(playerid);   // [v24] hopital EMS
 	MapFile_RemoveBuildings(playerid);   // [v18] mappings importes

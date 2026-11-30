@@ -248,9 +248,8 @@ stock Npc_Spawn(i)
 		SetActorInvulnerable(g_NpcActor[i], true);
 		Npc_ApplyAnim(i);
 	}
-	new txt[96];
-	format(txt, sizeof txt, "%s\n{C9D1D9}%s", g_NpcName[i], g_NpcRoleName[g_NpcRole[i]]);
-	g_NpcLabel[i] = Create3DTextLabel(txt, NPC_COL, g_NpcPos[i][0], g_NpcPos[i][1], g_NpcPos[i][2] + 1.12, 5.0, g_NpcVw[i], 1);   // [v30] visible seulement tout pres
+	// [v23] plus de texte au-dessus de la tete des PNJ : on s'approche et on appuie sur lui
+	g_NpcLabel[i] = Text3D:INVALID_3DTEXT_ID;
 	Npc_UpdateLabel(i);
 	return 1;
 }

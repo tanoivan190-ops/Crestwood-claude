@@ -8275,7 +8275,7 @@ stock Job_OnCommand(playerid, const cmdtext[])
 
 stock Map_SendBlips(playerid)
 {
-	new json[1400], part[64], n = 0;
+	new json[3800], part[64], n = 0;
 	json = "[";
 	for (new i = 0; i < g_BankCount; i++, n++)
 	{
@@ -8294,6 +8294,7 @@ stock Map_SendBlips(playerid)
 		n++;
 		strcat(json, part, sizeof json);
 	}
+	Cw25_AppendBlips(json, sizeof json, n);   // [v23] velos et location de vehicules : sur la carte
 	MapObj_AppendBlips(json, sizeof json, n);
 	strcat(json, "]", sizeof json);
 	return ShowPlayerDialog(playerid, MAP_DIALOG_BLIPS, DIALOG_STYLE_MSGBOX, "@blips", json, "OK", "");

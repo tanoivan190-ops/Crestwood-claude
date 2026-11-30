@@ -322,6 +322,8 @@ stock Npc_SeedRow(const name[], skin, role, anim, Float:x, Float:y, Float:z, Flo
 stock Npc_SeedDefault()
 {
 	if (g_NpcDB == DB:0) return 0;
+	// [v23] doublons : deux PNJ du meme role a moins de 3 m l'un de l'autre -> on n'en garde qu'un
+	if (Cw_OnceDB(g_NpcDB, "npc_dedupe_v23e")) Npc_Exec("DELETE FROM npcs WHERE rowid IN (SELECT a.rowid FROM npcs a JOIN npcs b ON a.role = b.role AND a.interior = b.interior AND a.vw = b.vw AND a.rowid > b.rowid AND abs(a.x - b.x) < 3.0 AND abs(a.y - b.y) < 3.0)");
 	if (Cw_OnceDB(g_NpcDB, "npc_job_skin17")) Npc_Exec("UPDATE npcs SET skin = 17 WHERE role = 8");   // [v23] employeurs : skin 17
 	// [v23c] les PNJ par defaut etaient decales de 1.3 m (parfois dans un mur) : on les remet pile sur le point
 	if (Cw_OnceDB(g_NpcDB, "default_npcs_v23c"))

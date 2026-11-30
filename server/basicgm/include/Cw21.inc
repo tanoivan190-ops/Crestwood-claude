@@ -46,10 +46,10 @@ stock Cw21_OnInit()
 		db_free_result(db_query(g_VieDB, "CREATE TABLE IF NOT EXISTS cadeau (name TEXT PRIMARY KEY COLLATE NOCASE, day INTEGER, streak INTEGER)"));
 		db_free_result(db_query(g_VieDB, "CREATE TABLE IF NOT EXISTS parrains (filleul TEXT PRIMARY KEY COLLATE NOCASE, parrain TEXT COLLATE NOCASE, ts INTEGER)"));
 	}
-	if (g_VetCount == 0 && g_GarDB != DB:0)
+	// [v23] le magasin de vetements pose devant la mairie est retire (une seule fois) et n'est plus re-cree
+	if (g_GarDB != DB:0 && Cw_OnceDB(g_GarDB, "vet_mairie_retire_v23"))
 	{
-		// [v21] premier magasin de vetements devant la mairie (a 7 m du spawn), supprimable depuis le panneau
-		db_free_result(db_query(g_GarDB, "INSERT INTO vetpoints (x, y, z) VALUES (1474.0, -1745.0, 13.55)"));
+		db_free_result(db_query(g_GarDB, "DELETE FROM vetpoints WHERE abs(x - 1474.0) < 3.0 AND abs(y + 1745.0) < 3.0"));
 		Gar_Load();
 	}
 	Cs_BuildAll();

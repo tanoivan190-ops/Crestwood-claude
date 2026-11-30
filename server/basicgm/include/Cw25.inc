@@ -376,3 +376,20 @@ stock Cw25_OnCommand(playerid, const cmdtext[])
 	}
 	return 0;
 }
+
+// [v23] location de velos (icone 96) et de vehicules (icone 103) : visibles sur la carte, plus de pictogramme au-dessus du point
+stock Cw25_AppendBlips(json[], size, &n)
+{
+	new part[64];
+	for (new i = 0; i < g_BikeCount; i++, n++)
+	{
+		format(part, sizeof part, "%s{\"x\":%.1f,\"y\":%.1f,\"icon\":96}", n ? (",") : (""), g_BikePos[i][0], g_BikePos[i][1]);
+		strcat(json, part, size);
+	}
+	for (new i = 0; i < g_SvcRentCount; i++, n++)
+	{
+		format(part, sizeof part, "%s{\"x\":%.1f,\"y\":%.1f,\"icon\":103}", n ? (",") : (""), g_SvcRentPts[i][0], g_SvcRentPts[i][1]);
+		strcat(json, part, size);
+	}
+	return 1;
+}

@@ -7,6 +7,15 @@
 
 #include <a_samp>
 
+// [v23] INTERRUPTEUR : retrait des batiments d'origine du jeu (RemoveBuildingForPlayer).
+//  0 = aucun batiment n'est retire (test : decor qui disparait). 1 = comme avant.
+#define CW_REMOVE_BUILDINGS 0
+#if CW_REMOVE_BUILDINGS == 0
+	forward Cw_NoRemove();
+	public Cw_NoRemove() return 0;
+	#define RemoveBuildingForPlayer(%0,%1,%2,%3,%4,%5) Cw_NoRemove()
+#endif
+
 // [Crestwood] VOCAL DE PROXIMITE (SampVoice 3.1, meme version que le client de l'APK)
 //   0 = desactive (si le plugin sampvoice n'est pas installe sur le serveur)
 #define CW_VOICE              1

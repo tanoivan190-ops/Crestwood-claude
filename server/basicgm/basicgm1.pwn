@@ -15952,7 +15952,8 @@ stock MapObj_OnInit()
 	}
 	printf("[MAPPINGS] Modeles personnalises (Banque Atlas, Mecano, Concession SF) : %s", g_MapData ? ("ACTIFS") : ("en attente de la data (/mapdata on)"));
 	MapHopital_OnInit();        // [v24]
-	MapFile_LoadAll();          // [v18] scriptfiles/mappings/liste.txt (avant le rangement du streamer)
+	// [v23] DESACTIVE : maps importees (liste.txt, mta_*.map, lspd...) - decor qui disparaissait
+	// MapFile_LoadAll();
 	Ms_OnInit();
 	Pts_LoadArrivals();
 	Entry_LoadDB();
@@ -15971,7 +15972,7 @@ stock MapObj_OnConnect(playerid)
 	// MapImp_RemoveIdlewood(playerid);   // [desactive] voir ci-dessus
 	if (g_MapData) MapImp_RemoveBuildingsData(playerid);   // [v21] decide au demarrage
 	MapHopital_OnConnect(playerid);   // [v24] hopital EMS
-	MapFile_RemoveBuildings(playerid);   // [v18] mappings importes
+	// MapFile_RemoveBuildings(playerid);   // [v23] desactive (maps importees)
 #endif
 	return 1;
 }

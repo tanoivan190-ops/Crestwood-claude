@@ -59,6 +59,7 @@ new g_PtJobOrigDone;
 new g_PtsOpen[MAX_PLAYERS];
 new g_PtsView[MAX_PLAYERS];        // 0 mappings, 1 portails, 2 points
 new g_PtsFilter[MAX_PLAYERS];      // type de point affiche
+new g_PtsWaitMin[MAX_PLAYERS];
 new g_PtsWaitUntil[MAX_PLAYERS];
 new Float:g_PtsWaitPos[MAX_PLAYERS][3];
 forward Pts_WaitTick(playerid);
@@ -320,6 +321,7 @@ stock Ms_NearReady(playerid, Float:x, Float:y, Float:z)
 stock Pts_WaitStream(playerid, Float:x, Float:y, Float:z)
 {
 	g_PtsWaitUntil[playerid] = GetTickCount() + PTS_TP_WAIT_MS;
+	g_PtsWaitMin[playerid] = GetTickCount() + (GetPlayerInterior(playerid) != 0 ? 3000 : 1800);   // [v23] on ne decongele jamais avant : sinon on tombe dans le vide le temps que l'interieur charge
 	g_PtsWaitPos[playerid][0] = x; g_PtsWaitPos[playerid][1] = y; g_PtsWaitPos[playerid][2] = z;
 	SetTimerEx("Pts_WaitTick", 600, false, "i", playerid);
 	return 1;
@@ -328,7 +330,7 @@ stock Pts_WaitStream(playerid, Float:x, Float:y, Float:z)
 public Pts_WaitTick(playerid)
 {
 	if (!IsPlayerConnected(playerid)) return 0;
-	if (Ms_NearReady(playerid, g_PtsWaitPos[playerid][0], g_PtsWaitPos[playerid][1], g_PtsWaitPos[playerid][2]) || GetTickCount() >= g_PtsWaitUntil[playerid])
+	if (GetTickCount() >= g_PtsWaitMin[playerid] && (Ms_NearReady(playerid, g_PtsWaitPos[playerid][0], g_PtsWaitPos[playerid][1], g_PtsWaitPos[playerid][2]) || GetTickCount() >= g_PtsWaitUntil[playerid]))
 	{
 		SetPlayerPos(playerid, g_PtsWaitPos[playerid][0], g_PtsWaitPos[playerid][1], g_PtsWaitPos[playerid][2]);   // repose sur le sol charge
 		TogglePlayerControllable(playerid, 1);

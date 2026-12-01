@@ -194,6 +194,14 @@ public Bike_Tick()
 // ------------------------------------------------------------
 //  telephone en main
 // ------------------------------------------------------------
+forward Phone_Release(playerid);
+public Phone_Release(playerid)
+{
+	if (!IsPlayerConnected(playerid) || g_PhoneHand[playerid]) return 0;
+	SetPlayerSpecialAction(playerid, SPECIAL_ACTION_STOPUSECELLPHONE);
+	return 1;
+}
+
 stock Phone_Hand(playerid, on)
 {
 	if (on)
@@ -206,7 +214,13 @@ stock Phone_Hand(playerid, on)
 	}
 	else
 	{
-		if (g_PhoneHand[playerid] && GetPlayerSpecialAction(playerid) == SPECIAL_ACTION_USECELLPHONE) SetPlayerSpecialAction(playerid, SPECIAL_ACTION_STOPUSECELLPHONE);
+		// [v23] le telephone restait en main : on ne se fie plus a GetPlayerSpecialAction (le client ne le renvoie pas toujours)
+		if (g_PhoneHand[playerid])
+		{
+			SetPlayerSpecialAction(playerid, SPECIAL_ACTION_STOPUSECELLPHONE);
+			ClearAnimations(playerid);
+			SetTimerEx("Phone_Release", 350, false, "i", playerid);
+		}
 		g_PhoneHand[playerid] = 0;
 	}
 	return 1;
@@ -392,4 +406,55 @@ stock Cw25_AppendBlips(json[], size, &n)
 		strcat(json, part, size);
 	}
 	return 1;
+}
+
+// ------------------------------------------------------------
+//  [v23g] portails sur tous les points de vente connus : superettes, armureries, banques, magasins de vetements
+//  (l'entree est posee sur le point ; l'interieur est le preset GTA SA de la categorie, en alternant)
+// ------------------------------------------------------------
+stock IntPre_PickCat(const cat[], nth)
+{
+	new cnt = 0;
+	for (new k = 0; k < sizeof(g_IntPre); k++) if (!strcmp(g_IntPre[k][ipCat], cat, true)) cnt++;
+	if (!cnt) return -1;
+	nth = nth % cnt;
+	for (new k = 0; k < sizeof(g_IntPre); k++) if (!strcmp(g_IntPre[k][ipCat], cat, true) && nth-- == 0) return k;
+	return -1;
+}
+
+stock Cw_PortalNear(Float:x, Float:y)
+{
+	for (new e = 0; e < g_EntryCount; e++)
+	{
+		new Float:dx = x - g_Entries[e][enOX], Float:dy = y - g_Entries[e][enOY];
+		if (dx * dx + dy * dy < 7.0 * 7.0) return 1;
+	}
+	return 0;
+}
+
+stock Cw_SeedPointPortals()
+{
+	if (!Cw_OnceDB(g_PtDB, "portals_points_v23g")) return 0;
+	Pts_ReloadPortals();
+	new n = 0, k;
+	for (new i = 0; i < g_ShopCount; i++)
+	{
+		if (Cw_PortalNear(g_Shops[i][shX], g_Shops[i][shY])) continue;
+		k = (strfind(g_Shops[i][shName], "Ammu", true) != -1) ? IntPre_PickCat("Armes", i) : IntPre_PickCat("Boutique", i);
+		if (k >= 0 && IntPre_Create(k, g_Shops[i][shX], g_Shops[i][shY], g_Shops[i][shZ])) n++;
+	}
+	for (new i = 0; i < g_VetCount; i++)
+	{
+		if (Cw_PortalNear(g_VetPos[i][0], g_VetPos[i][1])) continue;
+		k = IntPre_PickCat("Vetements", i);
+		if (k >= 0 && IntPre_Create(k, g_VetPos[i][0], g_VetPos[i][1], g_VetPos[i][2])) n++;
+	}
+	for (new i = 0; i < g_BankCount; i++)
+	{
+		if (Cw_PortalNear(g_BankPos[i][0], g_BankPos[i][1])) continue;
+		k = IntPre_PickCat("Mairie", 0);   // pas d'interieur de banque dans GTA SA : bureaux de la mairie
+		if (k >= 0 && IntPre_Create(k, g_BankPos[i][0], g_BankPos[i][1], g_BankPos[i][2])) n++;
+	}
+	printf("[PORTAILS] %d entree(s) posee(s) sur les points de vente (superettes, armureries, vetements, banques).", n);
+	return n;
 }

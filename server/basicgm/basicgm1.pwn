@@ -8811,18 +8811,31 @@ stock Entry_HasIn(e) { return (g_Entries[e][enIX] != 0.0 || g_Entries[e][enIY] !
 stock Entry_Ready(e) { return Entry_HasOut(e) && Entry_HasIn(e); }
 
 // Retourne l'entree proche : +(e+1) devant la porte exterieure, -(e+1) a l'interieur, 0 rien
+new g_EntryLast[MAX_PLAYERS];   // [v23g] dernier portail pris (pour ressortir par la bonne porte)
+
 stock Entry_Find(playerid)
 {
+	new Float:px, Float:py, Float:pz, inside = 0;
+	GetPlayerPos(playerid, px, py, pz);
 	for (new e = 0; e < g_EntryCount; e++)
 	{
 		if (!Entry_Ready(e)) continue;   // il faut l'entree ET la sortie
-		// [v23] distance a plat (la hauteur compte peu) : avant, le decalage de 0.6 m du portail ramenait le rayon utile a ~1.2 m
-		new Float:px, Float:py, Float:pz;
-		GetPlayerPos(playerid, px, py, pz);
+		// [v23] distance a plat (la hauteur compte peu)
 		new Float:ddx = px - g_Entries[e][enOX], Float:ddy = py - g_Entries[e][enOY], Float:ddz = pz - g_Entries[e][enOZ];
 		if (ddx * ddx + ddy * ddy <= 2.5 * 2.5 && ddz > -3.0 && ddz < 4.0) return e + 1;
 		ddx = px - g_Entries[e][enIX]; ddy = py - g_Entries[e][enIY]; ddz = pz - g_Entries[e][enIZ];
-		if (ddx * ddx + ddy * ddy <= 2.5 * 2.5 && ddz > -3.0 && ddz < 4.0) return -(e + 1);
+		if (ddx * ddx + ddy * ddy <= 2.5 * 2.5 && ddz > -3.0 && ddz < 4.0 && !inside) inside = -(e + 1);
+	}
+	if (inside)
+	{
+		// plusieurs portails peuvent partager le meme interieur : on ressort par celui qu'on a pris
+		new l = g_EntryLast[playerid];
+		if (l > 0 && l <= g_EntryCount && Entry_Ready(l - 1))
+		{
+			new Float:ddx = px - g_Entries[l - 1][enIX], Float:ddy = py - g_Entries[l - 1][enIY];
+			if (ddx * ddx + ddy * ddy <= 2.5 * 2.5) return -l;
+		}
+		return inside;
 	}
 	return 0;
 }
@@ -8860,6 +8873,7 @@ stock Entry_Use(playerid)
 	if (f > 0)
 	{
 		new e = f - 1;
+		g_EntryLast[playerid] = e + 1;
 		Entry_Teleport(playerid, g_Entries[e][enIX], g_Entries[e][enIY], g_Entries[e][enIZ] + 0.6, g_Entries[e][enIA], g_Entries[e][enInt]);
 		GameTextForPlayer(playerid, g_Entries[e][enName], 2500, 1);
 		return 1;
@@ -24779,6 +24793,7 @@ public OnGameModeInit()
 	Interact_OnInit();
 	Shop_OnInit();
 	Job_OnInit();
+	Cw_SeedPointPortals();  // [v23g] entrees sur les points de vente
 	Pts_SeedPortals();      // [v23b] entrees des batiments (superettes, armureries, restaurants...) posees une seule fois
 	MapObj_OnInit();
 	Ui_OnInit();

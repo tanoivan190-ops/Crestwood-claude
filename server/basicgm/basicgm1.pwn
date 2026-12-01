@@ -8854,8 +8854,11 @@ public Entry_Unfreeze(playerid)
 	return 1;
 }
 
-stock Entry_Teleport(playerid, Float:x, Float:y, Float:z, Float:a, interior = 0)
+// [v23h] le client plantait en changeant d'interieur (lecture des fichiers) : on fige d'abord, puis on teleporte 0,45 s plus tard
+forward Entry_TeleportNow(playerid, Float:x, Float:y, Float:z, Float:a, interior);
+public Entry_TeleportNow(playerid, Float:x, Float:y, Float:z, Float:a, interior)
 {
+	if (!IsPlayerConnected(playerid)) return 0;
 	Streamer_UpdateEx(playerid, x, y, z);
 	SetPlayerInterior(playerid, interior);
 	SetPlayerPos(playerid, x, y, z);
@@ -8863,6 +8866,13 @@ stock Entry_Teleport(playerid, Float:x, Float:y, Float:z, Float:a, interior = 0)
 	SetCameraBehindPlayer(playerid);
 	TogglePlayerControllable(playerid, 0);
 	Pts_WaitStream(playerid, x, y, z);   // [v13] defige quand le sol du mapping est charge (7 s max)
+	return 1;
+}
+
+stock Entry_Teleport(playerid, Float:x, Float:y, Float:z, Float:a, interior = 0)
+{
+	TogglePlayerControllable(playerid, 0);
+	SetTimerEx("Entry_TeleportNow", 450, false, "iffffi", playerid, x, y, z, a, interior);
 	return 1;
 }
 

@@ -16105,6 +16105,38 @@ stock IntPre_OnCommand(playerid, const cmdtext[])
 		SendClientMessage(playerid, 0xFFFFFFFF, "Plus simple : panneau /mappings, onglet Interieurs.");
 		return 1;
 	}
+	if (!strcmp(cmdtext, "/portails", true))
+	{
+		if (Admin_Level(playerid) < ADMIN_LVL_ADMIN) return 0;
+		new t[120];
+		if (!g_EntryCount) SendClientMessage(playerid, 0xFFCC33FF, "Aucun portail. Pose-en avec /intpreset <numero> (liste : /intlist).");
+		for (new e = 0; e < g_EntryCount; e++) { format(t, sizeof t, "%d = %s (%.0f, %.0f, %.0f)", e + 1, g_Entries[e][enName], g_Entries[e][enOX], g_Entries[e][enOY], g_Entries[e][enOZ]); SendClientMessage(playerid, 0xFFCC33FF, t); }
+		SendClientMessage(playerid, 0xFFFFFFFF, "Supprimer : /portail suppr <numero>   |   Le plus proche : /portail suppr 0");
+		return 1;
+	}
+	if (!strcmp(cmdtext, "/portail suppr ", true, 15))
+	{
+		if (Admin_Level(playerid) < ADMIN_LVL_ADMIN) return 0;
+		new n = strval(cmdtext[15]) - 1;
+		if (n < 0)
+		{
+			new Float:px, Float:py, Float:pz, Float:best = 15.0;
+			GetPlayerPos(playerid, px, py, pz);
+			for (new e = 0; e < g_EntryCount; e++)
+			{
+				new Float:d = floatsqroot((px - g_Entries[e][enOX]) * (px - g_Entries[e][enOX]) + (py - g_Entries[e][enOY]) * (py - g_Entries[e][enOY]));
+				if (d < best) { best = d; n = e; }
+			}
+		}
+		if (n < 0 || n >= g_EntryCount) { SendClientMessage(playerid, 0xFF4444FF, "Portail introuvable (/portails)."); return 1; }
+		new q[80], m[96];
+		format(m, sizeof m, "Portail \"%s\" supprime.", g_Entries[n][enName]);
+		format(q, sizeof q, "DELETE FROM map_portals WHERE id = %d", g_Entries[n][enDb]);
+		db_free_result(db_query(g_JobDB, q));
+		Pts_ReloadPortals();
+		SendClientMessage(playerid, 0x66FF66FF, m);
+		return 1;
+	}
 	if (!strcmp(cmdtext, "/intpreset ", true, 11))
 	{
 		if (Admin_Level(playerid) < ADMIN_LVL_ADMIN) return 0;
@@ -24803,8 +24835,8 @@ public OnGameModeInit()
 	Interact_OnInit();
 	Shop_OnInit();
 	Job_OnInit();
-	Cw_SeedPointPortals();  // [v23g] entrees sur les points de vente
-	Pts_SeedPortals();      // [v23b] entrees des batiments (superettes, armureries, restaurants...) posees une seule fois
+	Cw_PurgePortals();      // [v23i] une seule fois : on efface les portails poses automatiquement (l'admin les place lui-meme)
+	// Pts_SeedPortals();   // [v23i] DESACTIVE : plus de pose automatique des portails
 	MapObj_OnInit();
 	Ui_OnInit();
 	Gov_OnInit();

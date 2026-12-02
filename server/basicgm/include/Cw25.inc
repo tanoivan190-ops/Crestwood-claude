@@ -458,3 +458,13 @@ stock Cw_SeedPointPortals()
 	printf("[PORTAILS] %d entree(s) posee(s) sur les points de vente (superettes, armureries, vetements, banques).", n);
 	return n;
 }
+
+// [v23i] efface une seule fois tous les portails existants (poses automatiquement)
+stock Cw_PurgePortals()
+{
+	if (!Cw_OnceDB(g_PtDB, "portals_purge_v23i")) return 0;
+	db_free_result(db_query(g_JobDB, "DELETE FROM map_portals"));
+	Pts_ReloadPortals();
+	print("[PORTAILS] tous les portails automatiques ont ete effaces (une seule fois).");
+	return 1;
+}

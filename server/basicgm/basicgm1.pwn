@@ -24835,8 +24835,8 @@ public OnGameModeInit()
 	Interact_OnInit();
 	Shop_OnInit();
 	Job_OnInit();
-	Cw_PurgePortals();      // [v23i] une seule fois : on efface les portails poses automatiquement (l'admin les place lui-meme)
-	// Pts_SeedPortals();   // [v23i] DESACTIVE : plus de pose automatique des portails
+	Pts_SeedPortals();      // [v23j] reposees une fois (flag v23j) : batiments connus
+	Cw_SeedPointPortals();  // [v23j] + points de vente
 	MapObj_OnInit();
 	Ui_OnInit();
 	Gov_OnInit();

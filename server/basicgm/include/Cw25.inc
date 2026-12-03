@@ -434,7 +434,7 @@ stock Cw_PortalNear(Float:x, Float:y)
 
 stock Cw_SeedPointPortals()
 {
-	if (!Cw_OnceDB(g_PtDB, "portals_points_v23g")) return 0;
+	if (!Cw_OnceDB(g_PtDB, "portals_points_v23j")) return 0;
 	Pts_ReloadPortals();
 	new n = 0, k;
 	for (new i = 0; i < g_ShopCount; i++)

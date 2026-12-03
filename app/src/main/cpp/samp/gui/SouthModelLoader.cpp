@@ -37,6 +37,8 @@
 extern CJavaWrapper* pJavaWrapper;
 #include "vendor/armhook/patch.h"
 
+extern volatile int g_iLocalPedKick;   // net/scriptrpc.cpp (global, hors espace anonyme)
+
 namespace {
 struct RwTexDictionary;
 
@@ -355,8 +357,6 @@ std::vector<CPedGTA*> ReleasePedsUsingModel(int modelId) {
     }
     return released;
 }
-
-extern volatile int g_iLocalPedKick;   // net/scriptrpc.cpp
 
 void RecreateReleasedPeds(const std::vector<CPedGTA*>& released, int modelId) {
     if (!released.empty()) BrlTextureShader::ResetLocalPlayer();   // anciens materiaux liberes

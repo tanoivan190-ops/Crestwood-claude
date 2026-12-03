@@ -356,6 +356,8 @@ std::vector<CPedGTA*> ReleasePedsUsingModel(int modelId) {
     return released;
 }
 
+extern volatile int g_iLocalPedKick;   // net/scriptrpc.cpp
+
 void RecreateReleasedPeds(const std::vector<CPedGTA*>& released, int modelId) {
     if (!released.empty()) BrlTextureShader::ResetLocalPlayer();   // anciens materiaux liberes
     size_t recreated = 0;
@@ -376,6 +378,7 @@ void RecreateReleasedPeds(const std::vector<CPedGTA*>& released, int modelId) {
             FLog("CharacterModelLoader: failed to recreate ped %p for model %d", ped, modelId);
         }
     }
+    if (!released.empty()) g_iLocalPedKick = 40;   // [v23] ~40 images plus tard : on redonne les taches / le controle au joueur local
     if (!released.empty()) {
         FLog("CharacterModelLoader: recreated %zu/%zu ped instance(s) for model %d",
             recreated, released.size(), modelId);

@@ -337,6 +337,10 @@
     if (e.target && e.target.closest && e.target.closest(".cw-player")) return;
     if (audio.paused && !musicStopped) play();
   }, { capture: true, once: true }));
+  // [v23] la musique se coupe quand on quitte le jeu (sans fermer l'appli) et reprend au retour
+  let cwWasPlaying = false;
+  window.__cwAudioPause = () => { cwWasPlaying = !audio.paused; if (cwWasPlaying) audio.pause(); };
+  window.__cwAudioResume = () => { if (cwWasPlaying && !musicStopped) play(); cwWasPlaying = false; };
   function stopMusic() { musicStopped = true; try { audio.pause(); audio.removeAttribute("src"); audio.load(); } catch (_) {} }
 
   // ---------------------------------------------------------------- API appelee par le jeu

@@ -787,6 +787,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     public void onResume() {
         Log.i(TAG, "**** onResume");
         super.onResume();
+        cwWebAudio(false);
         if (hudPanel != null) hudPanel.onResume();
         if (hudMain != null) hudMain.onResume();
         if (hudPanel != null && hudWebView == hudPanel && hudPanel.isFullscreenPage()) startBackdrop();
@@ -796,9 +797,19 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
     }
 
+
+    // [v23] coupe / relance la musique des pages web (connexion, chargement) quand on quitte / revient dans le jeu
+    private void cwWebAudio(boolean pause) {
+        final String js = pause ? "window.__cwAudioPause&&window.__cwAudioPause()" : "window.__cwAudioResume&&window.__cwAudioResume()";
+        try { if (hudPanel != null) hudPanel.evaluateJavascript(js, null); } catch (Throwable ignored) { }
+        try { if (hudMain != null) hudMain.evaluateJavascript(js, null); } catch (Throwable ignored) { }
+        try { if (hudWebView != null && hudWebView != hudPanel && hudWebView != hudMain) hudWebView.evaluateJavascript(js, null); } catch (Throwable ignored) { }
+    }
+
     @Override
     public void onPause() {
         Log.i(TAG, "**** onPause");
+        cwWebAudio(true);
         if (hudWebView != null) {
             hudWebView.evaluateJavascript("window.HudBridge && HudBridge.setVisible(false)", null);
             if (hudPanel != null) hudPanel.onPause();

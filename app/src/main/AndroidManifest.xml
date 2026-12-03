@@ -67,7 +67,7 @@
 
         <activity
             android:name="com.gta.launcher.activity.MainActivity"
-            android:screenOrientation="landscape"
+            android:screenOrientation="sensorLandscape"
             android:theme="@style/Theme.AppCompat.Light.NoActionBar.FullScreen"
             android:exported="true">
             <intent-filter>
@@ -102,7 +102,7 @@
 
         <activity
             android:name="com.gta.game.SAMP"
-            android:screenOrientation="landscape"
+            android:screenOrientation="sensorLandscape"
             android:theme="@style/Theme.Crestwood.Game"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|uiMode"
             android:launchMode="singleTask"
@@ -112,7 +112,7 @@
         <!-- Client 32 bits (armeabi-v7a) : moteur 2.10 -->
         <activity
             android:name="com.gta.game32.SAMP"
-            android:screenOrientation="landscape"
+            android:screenOrientation="sensorLandscape"
             android:theme="@style/Theme.Crestwood.Game"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
             android:launchMode="singleTask"

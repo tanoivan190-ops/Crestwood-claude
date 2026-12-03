@@ -70,6 +70,10 @@
   playAudio();
   // [v22] lecteur masque : si le systeme refuse quand meme la lecture automatique, le premier toucher sur l'ecran
   // (ou le retour dans l'application) relance la musique.
+  // [v23] la musique se coupe quand on quitte le jeu (sans fermer l'appli) et reprend au retour
+  let wasPlaying=false;
+  window.__cwAudioPause=()=>{wasPlaying=!audio.paused;if(wasPlaying)audio.pause();};
+  window.__cwAudioResume=()=>{if(wasPlaying&&!stopped)playAudio();wasPlaying=false;};
   const kickMusic=()=>{if(!stopped&&audio.paused)playAudio();};
   ['pointerdown','touchstart','click','keydown'].forEach(ev=>document.addEventListener(ev,kickMusic,{passive:true}));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)kickMusic();});

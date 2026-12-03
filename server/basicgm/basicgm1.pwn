@@ -24835,8 +24835,8 @@ public OnGameModeInit()
 	Interact_OnInit();
 	Shop_OnInit();
 	Job_OnInit();
-	Pts_SeedPortals();      // [v23j] reposees une fois (flag v23j) : batiments connus
-	Cw_SeedPointPortals();  // [v23j] + points de vente
+	Cw_PurgePortals();      // [v23m] une seule fois : efface les anciens portails (mal places)
+	Pts_SeedPortals();      // [v23m] puis pose UNIQUEMENT les entrees devant les vraies portes connues (plus de portails sur les points de vente)
 	MapObj_OnInit();
 	Ui_OnInit();
 	Gov_OnInit();

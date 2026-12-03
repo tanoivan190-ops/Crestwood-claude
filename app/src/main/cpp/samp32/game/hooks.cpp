@@ -1893,6 +1893,22 @@ float CDraw__SetFOV_hook(float thiz, float a2)
     return thiz;
 }
 
+// [v23] protection : le thread de streaming (CdStreamThread) lisait dans un fichier au handle nul -> SIGSEGV en entrant dans un interieur.
+// On ignore la lecture au lieu de planter (un modele peut alors manquer).
+int (*OS_FileSetPosition_orig)(void *f, int pos);
+int OS_FileSetPosition_guard(void *f, int pos)
+{
+    if (!f) { static int s_n = 0; if (s_n++ < 3) Log("[stream] OS_FileSetPosition sur un fichier nul : ignore"); return 0; }
+    return OS_FileSetPosition_orig(f, pos);
+}
+
+size_t (*OS_FileRead_orig)(void *f, void *buf, size_t n);
+size_t OS_FileRead_guard(void *f, void *buf, size_t n)
+{
+    if (!f) { static int s_n = 0; if (s_n++ < 3) Log("[stream] OS_FileRead sur un fichier nul : ignore"); return 0; }
+    return OS_FileRead_orig(f, buf, n);
+}
+
 void(*CStreaming__Init2)();
 void CStreaming__Init2_hook()
 {
@@ -2195,6 +2211,8 @@ void InstallHooks()
     CHook::InlineHook("_ZN5CDraw6SetFOVEfb", &CDraw__SetFOV_hook, &CDraw__SetFOV);
 
     CHook::InlineHook("_ZN10CStreaming5Init2Ev", &CStreaming__Init2_hook, &CStreaming__Init2);
+    CHook::InlineHook("_Z18OS_FileSetPositionPvi", &OS_FileSetPosition_guard, &OS_FileSetPosition_orig);
+    CHook::InlineHook("_Z11OS_FileReadPvS_i", &OS_FileRead_guard, &OS_FileRead_orig);
 
 /*#if VER_x32
     CHook::InstallPLT( g_libGTASA + 0x66F3D4, &mpg123_param_hook, &mpg123_param);

@@ -25178,6 +25178,7 @@ stock Spawn_OnDialog(playerid, dialogid, response, listitem)
 }
 public OnPlayerSpawn(playerid)
 {
+	Cw_SpawnUnfreezeStart(playerid);   // [v23k]
 	Bank_OnSpawn(playerid);
 	Cloth_OnSpawn(playerid);
 	Jbl_OnSpawn(playerid);

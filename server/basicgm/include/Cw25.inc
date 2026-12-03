@@ -468,3 +468,24 @@ stock Cw_PurgePortals()
 	print("[PORTAILS] tous les portails automatiques ont ete effaces (une seule fois).");
 	return 1;
 }
+
+// [v23k] gel a la connexion : le client recree le personnage (habits) APRES le degel, et le nouveau personnage repart fige.
+// On redonne donc le controle 2,8 s puis 6,5 s apres l'apparition, sauf si le joueur est fige a dessein.
+forward Cw_SpawnUnfreeze(playerid);
+public Cw_SpawnUnfreeze(playerid)
+{
+	if (!IsPlayerConnected(playerid) || !g_AuthLogged[playerid]) return 0;
+	if (g_CwInjured[playerid] != 0 || g_BankOpen[playerid] || g_JobBusy[playerid] || g_C23Cam[playerid]) return 0;
+	if (GetTickCount() < g_PtsWaitUntil[playerid]) return 0;
+	if (GetPlayerVirtualWorld(playerid) >= 9000) return 0;
+	if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return 0;
+	TogglePlayerControllable(playerid, 1);
+	return 1;
+}
+
+stock Cw_SpawnUnfreezeStart(playerid)
+{
+	SetTimerEx("Cw_SpawnUnfreeze", 2800, false, "i", playerid);
+	SetTimerEx("Cw_SpawnUnfreeze", 6500, false, "i", playerid);
+	return 1;
+}

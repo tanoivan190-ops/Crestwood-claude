@@ -479,6 +479,16 @@ public Cw_SpawnUnfreeze(playerid)
 	if (GetTickCount() < g_PtsWaitUntil[playerid]) return 0;
 	if (GetPlayerVirtualWorld(playerid) >= 9000) return 0;
 	if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return 0;
+	// le client ignore un "degel" quand il croit deja etre libre : on fige une fraction de seconde puis on libere pour forcer
+	TogglePlayerControllable(playerid, 0);
+	SetTimerEx("Cw_SpawnUnfreeze2", 250, false, "i", playerid);
+	return 1;
+}
+
+forward Cw_SpawnUnfreeze2(playerid);
+public Cw_SpawnUnfreeze2(playerid)
+{
+	if (!IsPlayerConnected(playerid)) return 0;
 	TogglePlayerControllable(playerid, 1);
 	return 1;
 }

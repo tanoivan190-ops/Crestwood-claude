@@ -1898,14 +1898,14 @@ float CDraw__SetFOV_hook(float thiz, float a2)
 int (*OS_FileSetPosition_orig)(void *f, int pos);
 int OS_FileSetPosition_guard(void *f, int pos)
 {
-    if (!f) { static int s_n = 0; if (s_n++ < 3) Log("[stream] OS_FileSetPosition sur un fichier nul : ignore"); return 0; }
+    if (!f) { static int s_n = 0; if (s_n++ < 3) FLog("[stream] OS_FileSetPosition sur un fichier nul : ignore"); return 0; }
     return OS_FileSetPosition_orig(f, pos);
 }
 
 size_t (*OS_FileRead_orig)(void *f, void *buf, size_t n);
 size_t OS_FileRead_guard(void *f, void *buf, size_t n)
 {
-    if (!f) { static int s_n = 0; if (s_n++ < 3) Log("[stream] OS_FileRead sur un fichier nul : ignore"); return 0; }
+    if (!f) { static int s_n = 0; if (s_n++ < 3) FLog("[stream] OS_FileRead sur un fichier nul : ignore"); return 0; }
     return OS_FileRead_orig(f, buf, n);
 }
 

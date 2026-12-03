@@ -8878,8 +8878,14 @@ stock Entry_Teleport(playerid, Float:x, Float:y, Float:z, Float:a, interior = 0)
 
 stock Entry_Use(playerid)
 {
-	if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return 0;
+	if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) { printf("[ENTREE] joueur %d : pas a pied (etat %d)", playerid, GetPlayerState(playerid)); return 0; }
 	new f = Entry_Find(playerid);
+	{
+		new Float:lx, Float:ly, Float:lz, Float:bd = 99999.0, bi = -1;
+		GetPlayerPos(playerid, lx, ly, lz);
+		for (new q = 0; q < g_EntryCount; q++) { new Float:dd = floatsqroot((lx - g_Entries[q][enOX]) * (lx - g_Entries[q][enOX]) + (ly - g_Entries[q][enOY]) * (ly - g_Entries[q][enOY])); if (dd < bd) { bd = dd; bi = q; } }
+		printf("[ENTREE] joueur %d appuie : pos %.1f %.1f %.1f, resultat %d, portail le plus proche %d (%s) a %.1f m", playerid, lx, ly, lz, f, bi, bi >= 0 ? g_Entries[bi][enName] : "-", bd);
+	}
 	if (f > 0)
 	{
 		new e = f - 1;

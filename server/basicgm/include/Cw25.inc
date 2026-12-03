@@ -499,3 +499,25 @@ stock Cw_SpawnUnfreezeStart(playerid)
 	SetTimerEx("Cw_SpawnUnfreeze", 6500, false, "i", playerid);
 	return 1;
 }
+
+// ------------------------------------------------------------
+//  [v23] /testobj <modele> : pose un objet devant toi (visible par toi seul) pour voir si le modele s'affiche. /testobj 0 = enleve.
+// ------------------------------------------------------------
+new g_TestObj[MAX_PLAYERS] = {-1, ...};
+
+stock Cw_TestObj(playerid, const cmdtext[])
+{
+	if (strcmp(cmdtext, "/testobj", true, 8)) return 0;
+	if (Admin_Level(playerid) < ADMIN_LVL_ADMIN) return 0;
+	new m = strval(cmdtext[8]);
+	if (g_TestObj[playerid] != -1) { DestroyPlayerObject(playerid, g_TestObj[playerid]); g_TestObj[playerid] = -1; }
+	if (m <= 0) { SendClientMessage(playerid, 0x66FF66FF, "Objet de test enleve. Usage : /testobj <numero du modele>"); return 1; }
+	new Float:x, Float:y, Float:z, Float:a;
+	GetPlayerPos(playerid, x, y, z);
+	GetPlayerFacingAngle(playerid, a);
+	g_TestObj[playerid] = CreatePlayerObject(playerid, m, x - 3.0 * floatsin(-a, degrees), y - 3.0 * floatcos(-a, degrees), z, 0.0, 0.0, a);
+	new t[96];
+	format(t, sizeof t, "Objet %d pose a 3 m devant toi. Si tu ne vois rien, ce modele n'existe pas chez toi.", m);
+	SendClientMessage(playerid, 0xFFCC33FF, t);
+	return 1;
+}

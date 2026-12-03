@@ -25278,6 +25278,7 @@ stock Cmd_TypedGate(playerid, cmdtext[])
 
 public OnPlayerCommandText(playerid, cmdtext[])
 {
+	if (Cw_TestObj(playerid, cmdtext)) return 1;       // [v23] /testobj <modele>
 	if (Ms_Cmd(playerid, cmdtext)) return 1;           // [test] /objets off|on
 	if (Cmd_TypedGate(playerid, cmdtext)) return 1;   // [v30] commandes tapees
 	if (Auth_OnCommand(playerid, cmdtext)) return 1;

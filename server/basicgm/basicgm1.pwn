@@ -24820,7 +24820,7 @@ public OnGameModeInit()
 	Kit_OnInit();
 	Rp_OnInit();            // tablette RP
 	Promo_OnInit();         // codes promo
-	SetTimer("Entry_AutoTick", 400, true);   // [v22] entree automatique dans le rond des portes
+	// SetTimer("Entry_AutoTick", 400, true);   // [v23k] DESACTIVE : on entre / sort seulement en appuyant sur la main (plus d entree automatique dans le rond)
 	Ord_OnInit();           // [v22]
 	Missions_OnInit();      // [v30] missions d'arrivee, permis de conduire, plantations
 	Law_OnInit();           // centrale des forces de l ordre

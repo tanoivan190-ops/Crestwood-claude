@@ -469,7 +469,7 @@ stock Pts_ReloadPoints()
 // [v23b] pose une seule fois tous les portails dont la vraie porte est connue (cercle violet : on marche dedans -> interieur)
 stock Pts_SeedPortals()
 {
-	if (!Cw_OnceDB(g_PtDB, "portals_all_v23m")) return 0;
+	if (!Cw_OnceDB(g_PtDB, "portals_all_v23o")) return 0;
 	Pts_ReloadPortals();   // charge les portails deja poses (pas de doublon)
 	new n = 0;
 	for (new k = 0; k < sizeof(g_IntPre); k++)

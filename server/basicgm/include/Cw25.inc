@@ -462,7 +462,7 @@ stock Cw_SeedPointPortals()
 // [v23i] efface une seule fois tous les portails existants (poses automatiquement)
 stock Cw_PurgePortals()
 {
-	if (!Cw_OnceDB(g_PtDB, "portals_purge_v23m")) return 0;
+	if (!Cw_OnceDB(g_PtDB, "portals_purge_v23o")) return 0;
 	db_free_result(db_query(g_JobDB, "DELETE FROM map_portals"));
 	Pts_ReloadPortals();
 	print("[PORTAILS] tous les portails automatiques ont ete effaces (une seule fois).");

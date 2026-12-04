@@ -208,6 +208,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private Runnable bankWatchdog;
     // Panneau de vetements HTML (assets/clothes/index.html), pilote par le moteur natif (CharacterCreator)
     private boolean clothesPageOpen;
+    private boolean clothesHtmlFailed;   // [v23t] la page HTML des vetements n'a pas pu s'afficher : on passe au panneau natif
     private volatile boolean clothesReady;
     private volatile String pendingClothesJson;
     private final Handler clothesHandler = new Handler(Looper.getMainLooper());
@@ -4456,7 +4457,11 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private void openClothesPage(String json) {
         if (isFinishing()) return;
         NativeClothesPanel panel = null;
-        try { panel = ensureNativeClothes(); } catch (Throwable t) { Log.e(TAG, "[clothes] panneau natif : " + t.getMessage()); }
+        // [v23t] le magasin de vetements utilise d'abord la page assets/clothes (deux panneaux, comme la reference) ;
+        // le panneau natif ne sert que de secours si la page ne s'affiche pas.
+        if (clothesHtmlFailed) {
+            try { panel = ensureNativeClothes(); } catch (Throwable t) { Log.e(TAG, "[clothes] panneau natif : " + t.getMessage()); }
+        }
         if (panel != null) {
             Log.i(TAG, "[clothes] ouverture du studio natif" + (clothesCreation ? " (creation)" : ""));
             clothesPageOpen = true;
@@ -4491,6 +4496,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         clothesWatchdog = () -> {
             if (clothesPageOpen && !clothesReady) {
                 Log.e(TAG, "[clothes] la page ne s'est pas affichee a temps -> panneau natif");
+                clothesHtmlFailed = true;
                 try {
                     clothesCommand(4, "", 0);
                 } catch (UnsatisfiedLinkError e) {

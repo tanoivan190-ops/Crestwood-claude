@@ -9,6 +9,8 @@
 
 // [v23] INTERRUPTEUR : retrait des batiments d'origine du jeu (RemoveBuildingForPlayer).
 //  0 = aucun batiment n'est retire (test : decor qui disparait). 1 = comme avant.
+// [v23r] vrai appel de retrait (alias du native), utilise seulement pour la Station Idlewood (12 retraits)
+native Cw_RealRemove(playerid, modelid, Float:fX, Float:fY, Float:fZ, Float:fRadius) = RemoveBuildingForPlayer;
 #define CW_REMOVE_BUILDINGS 0
 #if CW_REMOVE_BUILDINGS == 0
 	forward Cw_NoRemove();
@@ -16358,18 +16360,18 @@ stock MapImp_IdlewoodGST()
 
 stock MapImp_RemoveIdlewood(playerid)
 {
-	RemoveBuildingForPlayer(playerid, 5409, 1918.849, -1776.329, 16.976, 0.250);   // IdlewoodGST
-	RemoveBuildingForPlayer(playerid, 5535, 1918.849, -1776.329, 16.976, 0.250);   // IdlewoodGST
-	RemoveBuildingForPlayer(playerid, 955, 1928.729, -1772.449, 12.945, 0.250);   // IdlewoodGST
-	RemoveBuildingForPlayer(playerid, 1676, 1941.660, -1767.290, 14.140, 0.250);   // IdlewoodGST
-	RemoveBuildingForPlayer(playerid, 1676, 1941.660, -1771.339, 14.140, 0.250);   // IdlewoodGST
-	RemoveBuildingForPlayer(playerid, 1676, 1941.660, -1774.310, 14.140, 0.250);   // IdlewoodGST
-	RemoveBuildingForPlayer(playerid, 1220, 1984.479, -1855.219, 3.343, 0.250);   // IdlewoodGST
-	RemoveBuildingForPlayer(playerid, 1676, 1941.660, -1778.449, 14.140, 0.250);   // IdlewoodGST
-	RemoveBuildingForPlayer(playerid, 1524, 1910.160, -1779.660, 18.750, 0.250);   // IdlewoodGST
-	RemoveBuildingForPlayer(playerid, 5681, 1921.479, -1778.910, 18.578, 0.250);   // IdlewoodGST
-	RemoveBuildingForPlayer(playerid, 5489, 1932.589, -1782.099, 12.500, 0.250);   // IdlewoodGST
-	RemoveBuildingForPlayer(playerid, 5533, 1932.589, -1782.099, 12.500, 0.250);   // IdlewoodGST
+	Cw_RealRemove(playerid, 5409, 1918.849, -1776.329, 16.976, 0.250);   // IdlewoodGST
+	Cw_RealRemove(playerid, 5535, 1918.849, -1776.329, 16.976, 0.250);   // IdlewoodGST
+	Cw_RealRemove(playerid, 955, 1928.729, -1772.449, 12.945, 0.250);   // IdlewoodGST
+	Cw_RealRemove(playerid, 1676, 1941.660, -1767.290, 14.140, 0.250);   // IdlewoodGST
+	Cw_RealRemove(playerid, 1676, 1941.660, -1771.339, 14.140, 0.250);   // IdlewoodGST
+	Cw_RealRemove(playerid, 1676, 1941.660, -1774.310, 14.140, 0.250);   // IdlewoodGST
+	Cw_RealRemove(playerid, 1220, 1984.479, -1855.219, 3.343, 0.250);   // IdlewoodGST
+	Cw_RealRemove(playerid, 1676, 1941.660, -1778.449, 14.140, 0.250);   // IdlewoodGST
+	Cw_RealRemove(playerid, 1524, 1910.160, -1779.660, 18.750, 0.250);   // IdlewoodGST
+	Cw_RealRemove(playerid, 5681, 1921.479, -1778.910, 18.578, 0.250);   // IdlewoodGST
+	Cw_RealRemove(playerid, 5489, 1932.589, -1782.099, 12.500, 0.250);   // IdlewoodGST
+	Cw_RealRemove(playerid, 5533, 1932.589, -1782.099, 12.500, 0.250);   // IdlewoodGST
 	return 1;
 }
 
@@ -16398,8 +16400,7 @@ stock MapObj_OnInit()
 	MapReg_Begin("Bureau Glenpark");            MapImp_BureauGlenpark(); MapReg_End();
 	MapReg_Begin("Mini-banque");                MapImp_MiniBanque();     MapReg_End();
 	MapReg_Begin("Cyber cafe");                 MapImp_CyberCafe();      MapReg_End();
-	// [desactive] Station Idlewood (map ajoutee le 30/11) : retiree, des elements du quartier disparaissaient
-	// MapReg_Begin("Station Idlewood"); MapImp_IdlewoodGST(); MapReg_End();
+	MapReg_Begin("Station Idlewood");           MapImp_IdlewoodGST();    MapReg_End();   // [v23r] reactivee avec ses 12 retraits
 	// [v21] plus besoin de recompiler : /mapdata on (staff) cree scriptfiles/mappings/data_ok.txt, actif au redemarrage
 	g_MapData = MapData_Next();
 	if (g_MapData)
@@ -16427,11 +16428,11 @@ stock MapObj_OnConnect(playerid)
 	MapObj_RemoveBuildings(playerid);
 	MapObj_CityHallRemove(playerid);
 	MapImp_RemoveBuildings(playerid);
-	// MapImp_RemoveIdlewood(playerid);   // [desactive] voir ci-dessus
 	if (g_MapData) MapImp_RemoveBuildingsData(playerid);   // [v21] decide au demarrage
 	MapHopital_OnConnect(playerid);   // [v24] hopital EMS
 	// MapFile_RemoveBuildings(playerid);   // [v23] desactive (maps importees)
 #endif
+	MapImp_RemoveIdlewood(playerid);   // [v23r] retrait des 12 elements d'origine de la station (comme le fichier de ton dev)
 	return 1;
 }
 

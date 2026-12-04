@@ -8495,6 +8495,7 @@ stock Ms_Build()
 	for (new i = 0; i < g_MsCount; i++)
 	{
 		new kx = floatround(g_MsPos[i][0] / MS_CELL, floatround_floor), ky = floatround(g_MsPos[i][1] / MS_CELL, floatround_floor), z = -1;
+		if (g_MsPos[i][2] > 300.0) ky += 100000;   // [v23s] objets du ciel (boutique modele) : cases a part, jamais melangees aux objets de la rue en dessous
 		for (new zn = 0; zn < g_MsZoneCount; zn++) if (g_MsZoneKey[zn][0] == kx && g_MsZoneKey[zn][1] == ky) { z = zn; break; }
 		if (z == -1)
 		{

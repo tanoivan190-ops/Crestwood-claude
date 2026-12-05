@@ -254,7 +254,7 @@ static const char* Crestwood_ButtonIcon(int id)
         case WIDGET_ACCELERATE: return "models/buttons/accel.png";
         case WIDGET_BRAKE: return "models/buttons/brake.png";
         case WIDGET_HORN: return "models/buttons/horn.png";
-        case WIDGET_HANDBRAKE: return "models/buttons/handbrake.png";
+        case WIDGET_HANDBRAKE: return "models/buttons/brakedisc.png";   // [v23x] disque de frein (comme la reference), meme si "Boutons Crestwood" est coupe
         default: return nullptr;
     }
 }
@@ -267,7 +267,7 @@ void Crestwood_SkinWidget(void* pWidget)
     const char* icon = Crestwood_ButtonIcon(id);
     if (!icon) return;
     CWidgetGta* w = (CWidgetGta*)pWidget;
-    if (!g_cwCustomButtons.load()) {
+    if (!g_cwCustomButtons.load() && id != WIDGET_HANDBRAKE) {
         if (s_cwOrigSaved[id]) { w->m_Sprite.m_pTexture = s_cwOrigTex[id]; s_cwOrigSaved[id] = false; }
         return;
     }

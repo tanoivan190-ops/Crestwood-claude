@@ -41,12 +41,25 @@ namespace {
 
     std::string BadModelsPath() { return string_format("%sSAMP/crash_models.txt", g_pszStorage); }
     std::string GuardPath()     { return string_format("%sSAMP/loading_model.tmp", g_pszStorage); }
+    std::string CountsPath()    { return string_format("%sSAMP/crash_counts.txt", g_pszStorage); }
 
     void LoadBadModels() {
         if (s_badLoaded) return;
         s_badLoaded = true;
         s_badModels.insert(1913);   // liasses du braquage : plantage connu pendant le chargement
 
+        // [v23z] La liste apprise etait beaucoup trop large : un plantage (pilote graphique, lecture disque) pendant
+        // le chargement d'un modele innocent le mettait en liste noire pour toujours -> murs, portes, meubles disparus.
+        // Une seule remise a zero au premier lancement de cette version, puis un modele n'est banni qu'apres 3 plantages
+        // de suite sur LUI.
+        std::string reset = string_format("%sSAMP/.liste_noire_v23z", g_pszStorage);
+        if (FILE* m = fopen(reset.c_str(), "r")) { fclose(m); }
+        else {
+            remove(BadModelsPath().c_str());
+            remove(CountsPath().c_str());
+            if (FILE* m = fopen(reset.c_str(), "w")) { fputs("ok\n", m); fclose(m); }
+            Log("[stream] liste noire apprise remise a zero");
+        }
         if (FILE* f = fopen(BadModelsPath().c_str(), "r")) {
             int id;
             while (fscanf(f, "%d", &id) == 1) if (id >= 612) s_badModels.insert(id);
@@ -56,9 +69,15 @@ namespace {
         if (FILE* f = fopen(GuardPath().c_str(), "r")) {
             int id = -1;
             if (fscanf(f, "%d", &id) == 1 && id >= 612 && !s_badModels.count(id)) {
-                s_badModels.insert(id);
-                if (FILE* o = fopen(BadModelsPath().c_str(), "a")) { fprintf(o, "%d\n", id); fclose(o); }
-                Log("[stream] modele %d a plante le jeu au lancement precedent : desormais ignore", id);
+                int n = 1; int last = -1;
+                if (FILE* c = fopen(CountsPath().c_str(), "r")) { fscanf(c, "%d %d", &last, &n); fclose(c); if (last == id) n++; else n = 1; }
+                if (FILE* c = fopen(CountsPath().c_str(), "w")) { fprintf(c, "%d %d\n", id, n); fclose(c); }
+                Log("[stream] modele %d : plantage pendant son chargement (%d de suite)", id, n);
+                if (n >= 3) {
+                    s_badModels.insert(id);
+                    if (FILE* o = fopen(BadModelsPath().c_str(), "a")) { fprintf(o, "%d\n", id); fclose(o); }
+                    Log("[stream] modele %d : desormais ignore", id);
+                }
             }
             fclose(f);
             remove(GuardPath().c_str());

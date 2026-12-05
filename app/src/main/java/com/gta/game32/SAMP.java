@@ -328,6 +328,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             return;
         }
         // [v15] joueurs a cacher (admins invisibles) : id 9517, titre "@hide", contenu "3,7" (vide = personne)
+        // [v23y] controle de version : le serveur envoie 9523 ; cette appli (V23) repond, sinon elle serait expulsee
+        if (dialogId == 9523) {
+            runOnUiThread(() -> { try { sendChatInput("/cwver 23"); } catch (Throwable t) { Log.w(TAG, "cwver", t); } });
+            return;
+        }
         if (dialogId == 9517) {
             final String ids = content == null ? "" : content.replace("\u0000", "").replaceAll("[^0-9,]", "");
             try { setHiddenPlayers(ids); } catch (Throwable t) { Log.w(TAG, "setHiddenPlayers indisponible", t); }

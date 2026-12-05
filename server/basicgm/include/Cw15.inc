@@ -76,6 +76,13 @@ new g_CwHudFuel[MAX_PLAYERS];
 new g_CwHudGz[MAX_PLAYERS];
 new g_CwHudBelt[MAX_PLAYERS];
 new g_CwHudVeh[MAX_PLAYERS];
+// [v23x] Blocage des anciennes versions : la nouvelle appli repond "/cwver <n>" au dialogue 9523.
+// CW_CLIENT_MIN = numero minimal de l'appli acceptee (V23 = 23). Mettre 0 pour desactiver le blocage.
+#define CW_CLIENT_MIN          23
+#define CW_VER_DIALOG          9523
+#define CW_VER_DELAI           15
+new g_CwVerOk[MAX_PLAYERS];
+new g_CwVerSince[MAX_PLAYERS];
 new g_CwHudWep[MAX_PLAYERS] = {-1, ...};   // [v23x] arme tenue deja envoyee au HUD (icone du changeur d'arme)
 new g_CwHudNeed[MAX_PLAYERS] = {-1, ...};   // [v19] faim*1000+soif deja envoyes (module VIE)
 
@@ -193,6 +200,7 @@ stock Cw_OnInit()
 
 stock Cw_OnConnect(playerid)
 {
+	g_CwVerOk[playerid] = 0; g_CwVerSince[playerid] = 0;
 	g_CwInGz[playerid] = 0; g_CwGzWarn[playerid] = 0;
 	g_CwInvis[playerid] = 0; g_CwHideSent[playerid] = -1; g_CwHideLast[playerid][0] = 0;
 	g_CwHudFuel[playerid] = -1; g_CwHudGz[playerid] = -1; g_CwHudBelt[playerid] = -1; g_CwHudVeh[playerid] = -1; g_CwHudNeed[playerid] = -1; g_CwHudWep[playerid] = -1;
@@ -772,6 +780,7 @@ public Cw_Tick()
 		Cw_BeltTick(p);
 		Cw_InjTick(p, now);
 		Cw_HudPush(p);
+		Cw_VerTick(p, now);
 	}
 	if (g_CwTickN % 5 == 0) Invis_SyncAll();
 	if (g_CwTickN % 30 == 0) Auc_Check();
@@ -965,8 +974,30 @@ stock Cw_Arg(const cmdtext[], const cmd[])
 	return l;
 }
 
+stock Cw_VerTick(playerid, now)
+{
+	if (CW_CLIENT_MIN <= 0 || g_CwVerOk[playerid] || IsPlayerNPC(playerid) || IsPlayerAdmin(playerid)) return 0;
+	if (g_CwVerSince[playerid] == 0)
+	{
+		g_CwVerSince[playerid] = now;
+		ShowPlayerDialog(playerid, CW_VER_DIALOG, DIALOG_STYLE_MSGBOX, "Mise a jour obligatoire", "Ta version de l'application Crestwood RP est trop ancienne.\nInstalle la derniere version (V23) puis reconnecte-toi.\n\nTu vas etre deconnecte dans quelques secondes.", "OK", "");
+		return 1;
+	}
+	if (now - g_CwVerSince[playerid] >= CW_VER_DELAI)
+	{
+		SendClientMessage(playerid, 0xFF5555FF, "[MISE A JOUR] Ta version de l'application est trop ancienne. Installe la derniere version de Crestwood RP puis reconnecte-toi.");
+		Kick(playerid);
+	}
+	return 1;
+}
+
 stock Cw_OnCommand(playerid, const cmdtext[])
 {
+	if (!strcmp(cmdtext, "/cwver ", true, 7))
+	{
+		if (strval(cmdtext[7]) >= CW_CLIENT_MIN) g_CwVerOk[playerid] = 1;
+		return 1;
+	}
 	if (!g_AuthLogged[playerid]) return 0;
 	new a, msg[170], name[MAX_PLAYER_NAME + 1];
 	RpX_Name(playerid, name, sizeof name);

@@ -76,6 +76,7 @@ new g_CwHudFuel[MAX_PLAYERS];
 new g_CwHudGz[MAX_PLAYERS];
 new g_CwHudBelt[MAX_PLAYERS];
 new g_CwHudVeh[MAX_PLAYERS];
+new g_CwHudWep[MAX_PLAYERS] = {-1, ...};   // [v23x] arme tenue deja envoyee au HUD (icone du changeur d'arme)
 new g_CwHudNeed[MAX_PLAYERS] = {-1, ...};   // [v19] faim*1000+soif deja envoyes (module VIE)
 
 // RP
@@ -194,7 +195,7 @@ stock Cw_OnConnect(playerid)
 {
 	g_CwInGz[playerid] = 0; g_CwGzWarn[playerid] = 0;
 	g_CwInvis[playerid] = 0; g_CwHideSent[playerid] = -1; g_CwHideLast[playerid][0] = 0;
-	g_CwHudFuel[playerid] = -1; g_CwHudGz[playerid] = -1; g_CwHudBelt[playerid] = -1; g_CwHudVeh[playerid] = -1; g_CwHudNeed[playerid] = -1;
+	g_CwHudFuel[playerid] = -1; g_CwHudGz[playerid] = -1; g_CwHudBelt[playerid] = -1; g_CwHudVeh[playerid] = -1; g_CwHudNeed[playerid] = -1; g_CwHudWep[playerid] = -1;
 	g_CwInjured[playerid] = 0; g_CwInjNoComa[playerid] = 0;
 	g_CwBelt[playerid] = 0; g_CwVehHp[playerid] = 0.0; g_CwVehKmh[playerid] = 0.0;
 	g_CwPlayMin[playerid] = 0;
@@ -218,12 +219,13 @@ stock Cw_HudPush(playerid, force = 0)
 	if (v > 0 && v <= MAX_VEHICLES) fuel = floatround(g_CwFuel[v], floatround_ceil);
 	if (fuel < 0) fuel = 0;
 	if (fuel > 100) fuel = 100;
+	new wep = GetPlayerWeapon(playerid);
 	new hunger = Vie_Hunger(playerid), thirst = Vie_Thirst(playerid), need = hunger * 1000 + thirst;   // [v19] faim / soif (Vie.inc)
-	if (!force && fuel == g_CwHudFuel[playerid] && gz == g_CwHudGz[playerid] && belt == g_CwHudBelt[playerid] && (v ? 1 : 0) == g_CwHudVeh[playerid] && need == g_CwHudNeed[playerid]) return 0;
-	new json[200], name[40];
+	if (!force && fuel == g_CwHudFuel[playerid] && gz == g_CwHudGz[playerid] && belt == g_CwHudBelt[playerid] && (v ? 1 : 0) == g_CwHudVeh[playerid] && need == g_CwHudNeed[playerid] && wep == g_CwHudWep[playerid]) return 0;
+	new json[260], name[40];
 	if (gz) { format(name, sizeof name, "%s", g_CwGzName[g_CwInGz[playerid] - 1]); }
-	format(json, sizeof json, "{\"fuel\":%d,\"gz\":%d,\"gzn\":\"%s\",\"belt\":%d,\"veh\":%d,\"hunger\":%d,\"thirst\":%d}", fuel, gz, name, belt, v ? 1 : 0, hunger, thirst);
-	g_CwHudFuel[playerid] = fuel; g_CwHudGz[playerid] = gz; g_CwHudBelt[playerid] = belt; g_CwHudVeh[playerid] = v ? 1 : 0; g_CwHudNeed[playerid] = need;
+	format(json, sizeof json, "{\"fuel\":%d,\"gz\":%d,\"gzn\":\"%s\",\"belt\":%d,\"veh\":%d,\"hunger\":%d,\"thirst\":%d,\"weaponid\":%d}", fuel, gz, name, belt, v ? 1 : 0, hunger, thirst, wep);
+	g_CwHudFuel[playerid] = fuel; g_CwHudGz[playerid] = gz; g_CwHudBelt[playerid] = belt; g_CwHudVeh[playerid] = v ? 1 : 0; g_CwHudNeed[playerid] = need; g_CwHudWep[playerid] = wep;
 	return ShowPlayerDialog(playerid, CW_HUD_DIALOG, DIALOG_STYLE_MSGBOX, "@hudv", json, "OK", "");
 }
 

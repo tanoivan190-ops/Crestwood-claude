@@ -17,8 +17,8 @@
 /* micro : petit rond sous le changeur d'arme */
 .hud-root .voice-talk-button[data-hud-key="voice"]{
   display:grid !important; position:fixed !important;
-  right:max(30px, env(safe-area-inset-right)) !important; left:auto !important; top:calc(34vh + 44px) !important; bottom:auto !important;
-  width:38px !important; height:38px !important; transform:none !important; z-index:7 !important;
+  right:max(30px, env(safe-area-inset-right)) !important; left:auto !important; top:calc(34vh + 60px) !important; bottom:auto !important;
+  width:60px !important; height:60px !important; transform:none !important; z-index:7 !important;
 }
-.hud-root .voice-talk-button[data-hud-key="voice"] .voice-mic{ width:18px !important; height:18px !important; }
+.hud-root .voice-talk-button[data-hud-key="voice"] .voice-mic{ width:28px !important; height:28px !important; }
 .hud-root .voice-talk-button[data-hud-key="voice"] .voice-label{ display:none !important; }

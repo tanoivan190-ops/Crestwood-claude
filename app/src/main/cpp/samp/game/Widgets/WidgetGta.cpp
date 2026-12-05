@@ -290,7 +290,34 @@ void CWidgetButton__Draw64_hook(void* thiz)
 {
     if (Crestwood_IsReplacedWidget(thiz)) return;
     Crestwood_SkinWidget(thiz);
+    // [v23v] boutons d'action a pied plus petits (dessin seulement, la zone tactile ne change pas)
+    CWidgetGta* w = (CWidgetGta*)thiz;
+    bool shrunk = false;
+    CRect saved;
+    if (pNetGame) {
+        switch (Crestwood_WidgetId(thiz)) {
+            case WIDGET_ATTACK:
+            case WIDGET_SPRINT:
+            case WIDGET_BUTTON_SPRINT:
+            case WIDGET_BUTTON_CROUCH:
+            case WIDGET_BUTTON_DIVE:
+            case WIDGET_BUTTON_SWIM:
+            case WIDGET_ENTER_CAR:
+            case WIDGET_SWAP_WEAPONS: {
+                saved = w->m_RectScreen;
+                const float k = 0.62f;
+                float cx = (saved.left + saved.right) * 0.5f, cy = (saved.top + saved.bottom) * 0.5f;
+                float hw = (saved.right - saved.left) * 0.5f * k, hh = (saved.bottom - saved.top) * 0.5f * k;
+                w->m_RectScreen.left = cx - hw; w->m_RectScreen.right = cx + hw;
+                w->m_RectScreen.top = cy - hh;  w->m_RectScreen.bottom = cy + hh;
+                shrunk = true;
+                break;
+            }
+            default: break;
+        }
+    }
     CWidgetButton__Draw64(thiz);
+    if (shrunk) w->m_RectScreen = saved;
 }
 
 void CWidgetGta::SetEnabled(bool bEnabled) {

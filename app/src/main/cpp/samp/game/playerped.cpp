@@ -118,6 +118,7 @@ CPlayerPed::CPlayerPed(int iNum, int iSkin, float fX, float fY, float fZ, float 
 
 CPlayerPed::~CPlayerPed()
 {
+    FlushAttach();   // [v15] objets portes : detruits avec le personnage
     auto modelId = m_pPed->m_nModelIndex;
     Log("Destroying PlayerPed(%d)", m_bytePlayerNumber);
 
@@ -2056,6 +2057,37 @@ void CPlayerPed::ClearAllTasks()
     ScriptCommand(&clear_char_tasks, m_dwGTAId);
 }
 
+// [v16] Porter a deux mains (SPECIAL_ACTION_CARRY). En 64 bits ProcessAttachedObjects est desactive :
+// l'animation n'etait jamais lancee. Appele a chaque image pour le joueur local et les joueurs proches.
+void CPlayerPed::Cw_Carry(bool want)
+{
+    if (!m_pPed || !GamePool_Ped_GetAt(m_dwGTAId)) return;
+    if (!want && !m_iCarryState) return;
+
+    const bool onFoot = !IsInVehicle() && !IsEnteringVehicle() && !IsExitingVehicle();
+
+    if (!want)
+    {
+        m_iCarryState = 0;
+        if (onFoot && pGame->IsAnimationLoaded("CARRY"))
+            ApplyAnimation("crry_prtial", "CARRY", 4.00, false, false, false, false, 1);
+        return;
+    }
+
+    m_iCarryState = 1;
+    const uint32_t now = GetTickCount();
+    if (now - m_dwCwCarryTick < 300) return;
+    m_dwCwCarryTick = now;
+    if (!onFoot) return;
+    if (!pGame->IsAnimationLoaded("CARRY"))
+    {
+        pGame->RequestAnimation("CARRY");
+        return;
+    }
+    if (!IsAnimationPlaying("CRRY_PRTIAL"))
+        ApplyAnimation("CRRY_PRTIAL", "CARRY", 4.1, 0, 0, 0, 1, 1);
+}
+
 void CPlayerPed::ProcessSpecialAction(int iAction)
 {
     if (iAction == SPECIAL_ACTION_CARRY && !IsAnimationPlaying("CRRY_PRTIAL"))
@@ -2276,6 +2308,12 @@ void CPlayerPed::AttachObject(ATTACHED_OBJECT_INFO* pInfo, int iSlot)
     CVector vecPos = m_pPed->GetPosition();
     CVector vecRot{ 0.0f, 0.0f, 0.0f };
     attach.pObject = new CObject(pInfo->dwModelId, vecPos, vecRot, 200.0f, 1);
+    if (!attach.pObject->m_pEntity)    // modele impossible a creer : on abandonne sans planter
+    {
+        delete attach.pObject;
+        m_aAttachedObject.erase(iSlot);
+        return;
+    }
     attach.pObject->m_pEntity->m_bUsesCollision = false;
 }
 
@@ -2339,7 +2377,7 @@ void CPlayerPed::ProcessAttach()
         auto& attach = iter.second;
         CObject* pObject = attach.pObject;
 
-        if (!pObject || !pObject->m_pEntity)
+        if (!pObject || !pObject->m_pEntity || GamePool_Object_GetAt(pObject->m_dwGTAId) != pObject->m_pEntity)
         {
             continue;
         }

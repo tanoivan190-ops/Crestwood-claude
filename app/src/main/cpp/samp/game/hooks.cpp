@@ -1852,34 +1852,27 @@ void FxEmitterBP_c__Render_hook(uintptr_t* a1, int a2, int a3, float a4, char a5
     FxEmitterBP_c__Render(a1, a2, a3, a4, a5);
 }
 
+// [v15] apres l'animation des personnages : on place les objets portes sur leurs os
 uint64_t(*CWorld_ProcessPedsAfterPreRender)();
+static void Cw_ProcessAttachOf(CPlayerPed* pPed)
+{
+    if (!pPed || !pPed->HasAttachedObjects()) return;   // personne ne porte rien : aucun changement
+    if (!pPed->m_pPed || !GamePool_Ped_GetAt(pPed->m_dwGTAId) || !IsValidGamePed(pPed->m_pPed)) return;
+    pPed->ProcessAttach();
+}
 uint64_t CWorld_ProcessPedsAfterPreRender_hook()
 {
     uint64_t res = CWorld_ProcessPedsAfterPreRender();
     if (pNetGame && pNetGame->GetPlayerPool())
     {
+        CPlayerPool* pPool = pNetGame->GetPlayerPool();
+        if (pPool->GetLocalPlayer()) Cw_ProcessAttachOf(pPool->GetLocalPlayer()->GetPlayerPed());
         for (int i = 0; i < MAX_PLAYERS; i++)
         {
-            CPlayerPed* pPed = nullptr;
-            if (pNetGame->GetPlayerPool()->GetLocalPlayerID() == i)
-            {
-                pPed = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed();
-            }
-            else
-            {
-                if (pNetGame->GetPlayerPool()->GetSlotState(i))
-                {
-                    pPed = pNetGame->GetPlayerPool()->GetAt(i)->GetPlayerPed();
-                }
-            }
-            if (!pPed) continue;
-            else
-            {
-                pPed->ProcessAttach();
-            }
+            if (i == pPool->GetLocalPlayerID() || !pPool->GetSlotState(i) || !pPool->GetAt(i)) continue;
+            Cw_ProcessAttachOf(pPool->GetAt(i)->GetPlayerPed());
         }
     }
-
     return res;
 }
 
@@ -2493,6 +2486,12 @@ static void InstallPlayerInfoGuard()
 void InstallHooks()
 {
     CHook::InlineHook("_ZN4CPed6RenderEv", &CPed__Render_hook, &CPed__Render);
+    static bool s_attachHook = false;
+    if (!s_attachHook)   // une seule fois, sinon la fonction d'origine serait perdue
+    {
+        s_attachHook = true;
+        CHook::InstallPLT(g_libGTASA + 0x8466D0, &CWorld_ProcessPedsAfterPreRender_hook, &CWorld_ProcessPedsAfterPreRender);
+    }
     CHook::InlineHook("_Z13Render2dStuffv", &Render2dStuff_hook, &Render2dStuff);
     //CHook::InlineHook("_Z13RenderEffectsv", &RenderEffects_hook, &RenderEffects);
     CHook::InlineHook("_Z14AND_TouchEventiiii", &AND_TouchEvent_hook, &AND_TouchEvent);

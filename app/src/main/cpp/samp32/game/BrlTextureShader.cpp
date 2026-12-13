@@ -1,3 +1,4 @@
+#include <cstring>
 #include <utility>
 #include "BrlTextureShader.h"
 
@@ -68,14 +69,25 @@ namespace {
 		std::string sourceTexture;
 	};
 
-	std::mutex g_shaderMutex;
+	// [v38] tout l'etat est place sur le tas (et non dans la memoire statique du .so, collee au tableau des modeles du jeu) :
+	// le plantage vu dans le journal etait un pointeur corrompu dans la table des textures, qui se trouve juste apres ms_modelInfoPtrs.
+	__attribute__((used)) static volatile char g_bssPad[4096];
+	std::mutex& g_shaderMutex = *new std::mutex;
 	// [v22] g_textureCache etait lu au rendu (BeginPedRender) et modifie par ResolveTexture/SetRule
 	// depuis un autre thread sans verrou commun -> table de hachage corrompue (SIGSEGV).
-	std::recursive_mutex g_texCacheMutex;
-	std::unordered_map<ShaderKey, std::vector<ShaderRule>, ShaderKeyHash> g_rules;
-	std::unordered_map<std::string, RwTexture*> g_textureCache;
-	std::unordered_map<RpMaterial*, RwTexture*> g_originalMaterialTextures;
-	std::unordered_map<RpMaterial*, std::string> g_originalMaterialNames;
+	std::recursive_mutex& g_texCacheMutex = *new std::recursive_mutex;
+	auto& g_rules = *new std::unordered_map<ShaderKey, std::vector<ShaderRule>, ShaderKeyHash>;
+	// [v40] cache des textures : simple liste (recherche lineaire) au lieu d'une table de hachage. Le plantage repete du journal
+	// (SIGSEGV dans la table de hachage, a chaque affichage du joueur avec ses vetements) venait d'un pointeur interne de cette table.
+	struct TexCache {
+		std::vector<std::pair<std::string, RwTexture*>> v;
+		RwTexture* get(const std::string& k) const { for (const auto& e : v) if (e.first == k) return e.second; return nullptr; }
+		void put(const std::string& k, RwTexture* t) { for (auto& e : v) if (e.first == k) { e.second = t; return; } v.emplace_back(k, t); }
+		void clear() { v.clear(); }
+	};
+	TexCache& g_textureCache = *new TexCache;
+	auto& g_originalMaterialTextures = *new std::unordered_map<RpMaterial*, RwTexture*>;
+	auto& g_originalMaterialNames = *new std::unordered_map<RpMaterial*, std::string>;
 
 	std::string NormalizeName(std::string value)
 	{
@@ -119,8 +131,8 @@ namespace {
 
 
     // APK assets, decoded lazily on the game thread. No external cache installation.
-    std::unordered_map<std::string, size_t> g_southBytes;
-    size_t g_southTotal = 0;
+    auto& g_southBytes = *new std::unordered_map<std::string, size_t>;
+    size_t& g_southTotal = *new size_t(0);
     RwTexture* LoadSouthTexture(const std::string& name) {
         if (!pJavaWrapper || !RwImageCreate || !RwImageAllocatePixels || !RwImageFindRasterFormat ||
             !RwRasterCreate || !RwRasterSetFromImage || !RwTextureCreate) return nullptr;
@@ -143,21 +155,11 @@ namespace {
         if (w <= 0 || h <= 0 || w > 512 || h > 512 || len != 4 + w * h * 4) {
             env->DeleteLocalRef(bytes); return nullptr;
         }
-        // Reclaim old previews, retaining every texture referenced by a live player's rules.
-        if (g_southTotal + w * h * 4 > 64u * 1024u * 1024u) {
-            for (auto it = g_southBytes.begin(); it != g_southBytes.end();) {
-                bool used = false;
-                for (const auto& [key, rules] : g_rules)
-                    for (const auto& rule : rules) if (rule.replacementTexture == it->first) used = true;
-                if (used) { ++it; continue; }
-                auto cached = g_textureCache.find(it->first);
-                if (cached != g_textureCache.end()) {
-                    RwTextureDestroy(cached->second);
-                    g_textureCache.erase(cached);
-                }
-                g_southTotal -= it->second;
-                it = g_southBytes.erase(it);
-            }
+        // [v37] On ne libere plus jamais une texture en cours de jeu : une texture liberee pouvait rester pointee par un
+        // materiau de personnage (plantage dans la table des textures). A la place, plafond de memoire : au-dela,
+        // la nouvelle texture n'est simplement pas chargee (le vetement ne s'affiche pas) ; ClearAll() remet a zero.
+        if (g_southTotal + static_cast<size_t>(w) * h * 4 > 128u * 1024u * 1024u) {
+            env->DeleteLocalRef(bytes); return nullptr;
         }
         RwImage* image = RwImageCreate(w, h, 32);
         if (!image || !RwImageAllocatePixels(image)) {
@@ -169,8 +171,27 @@ namespace {
         env->DeleteLocalRef(bytes);
         int rw = 0, rh = 0, depth = 0, flags = 0;
         RwRaster* raster = nullptr;
-        if (RwImageFindRasterFormat(image, rwRASTERTYPETEXTURE, &rw, &rh, &depth, &flags))
+        if (RwImageFindRasterFormat(image, rwRASTERTYPETEXTURE, &rw, &rh, &depth, &flags)) {
+            // La texture doit avoir exactement la taille du raster : sinon lecture hors limites (crash).
+            if ((rw != w || rh != h) && rw > 0 && rh > 0 && rw <= 2048 && rh <= 2048) {
+                RwImage* fit = RwImageCreate(rw, rh, 32);
+                if (fit && RwImageAllocatePixels(fit)) {
+                    for (int y = 0; y < rh; ++y) {
+                        const unsigned char* src = image->cpPixels + (y * h / rh) * image->stride;
+                        unsigned char* dst = fit->cpPixels + y * fit->stride;
+                        for (int x = 0; x < rw; ++x)
+                            memcpy(dst + x * 4, src + (x * w / rw) * 4, 4);
+                    }
+                    RwImageDestroy(image);
+                    image = fit;
+                } else {
+                    if (fit) RwImageDestroy(fit);
+                    RwImageDestroy(image);
+                    return nullptr;
+                }
+            }
             raster = RwRasterCreate(rw, rh, depth, flags);
+        }
         if (raster && !RwRasterSetFromImage(raster, image)) { RwRasterDestroy(raster); raster = nullptr; }
         RwImageDestroy(image);
         if (!raster) return nullptr;
@@ -189,13 +210,11 @@ namespace {
 		std::lock_guard<std::recursive_mutex> texLock(g_texCacheMutex);
 
 		const std::string normalized = NormalizeName(textureName);
-		if (auto it = g_textureCache.find(normalized); it != g_textureCache.end()) {
-			return it->second;
-		}
+		if (RwTexture* cachedTex = g_textureCache.get(normalized)) return cachedTex;
 
 		if (textureName.rfind("south/", 0) == 0) {
             RwTexture* loaded = LoadSouthTexture(textureName);
-            if (loaded) g_textureCache[normalized] = loaded;
+            if (loaded) g_textureCache.put(normalized, loaded);
             return loaded;
         }
 
@@ -210,7 +229,7 @@ namespace {
 		}
 
 		if (texture) {
-			g_textureCache[normalized] = texture;
+			g_textureCache.put(normalized, texture);
 		}
 		return texture;
 	}
@@ -586,8 +605,7 @@ void BrlTextureShader::ClearAll()
 	std::lock_guard<std::recursive_mutex> texLockAll(g_texCacheMutex);
 	g_rules.clear();
     for (const auto& [name, bytes] : g_southBytes) {
-        const auto it = g_textureCache.find(name);
-        if (it != g_textureCache.end()) RwTextureDestroy(it->second);
+        if (RwTexture* cachedTex = g_textureCache.get(name)) RwTextureDestroy(cachedTex);
     }
     g_southBytes.clear(); g_southTotal = 0;
 	g_textureCache.clear();
@@ -709,8 +727,8 @@ namespace {
 		RpMaterial* material;
 		RwTexture* original;
 	};
-	std::vector<PedSwap> g_pedSwaps;
-	std::vector<size_t> g_pedSwapMarks;
+	auto& g_pedSwaps = *new std::vector<PedSwap>;
+	auto& g_pedSwapMarks = *new std::vector<size_t>;
 
 	struct PedRenderContext {
 		const std::vector<ShaderRule>* lists[2]{};

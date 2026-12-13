@@ -114,6 +114,8 @@ bool CLocalPlayer::Process()
 		if (!m_bIsWasted && m_pPlayerPed->GetActionTrigger() == ACTION_DEATH || m_pPlayerPed->IsDead())
 		{
 			ToggleSpectating(false);
+			if (m_pPlayerPed->iSpecialAction == SPECIAL_ACTION_CARRY) m_pPlayerPed->iSpecialAction = SPECIAL_ACTION_NONE;
+			m_pPlayerPed->m_iCarryState = 0;
 			if(m_pPlayerPed->GetDanceStyle() != -1) m_pPlayerPed->StopDancing();
 			if(m_pPlayerPed->IsCellphoneEnabled()) m_pPlayerPed->ToggleCellphone(0);
 			if(m_pPlayerPed->IsPissing()) m_pPlayerPed->StopPissing();
@@ -1367,6 +1369,8 @@ void CLocalPlayer::ApplySpecialAction(uint8_t byteSpecialAction)
 	if(!m_pPlayerPed) return;
 
 	m_pPlayerPed->iSpecialAction = byteSpecialAction;
+	// [v16] tout de suite, pour que l'animation envoyee juste apres par le serveur reste prioritaire
+	m_pPlayerPed->Cw_Carry(byteSpecialAction == SPECIAL_ACTION_CARRY);
 
 	if(byteSpecialAction != SPECIAL_ACTION_USECELLPHONE && m_pPlayerPed->IsCellphoneEnabled())
 		m_pPlayerPed->ToggleCellphone(0);

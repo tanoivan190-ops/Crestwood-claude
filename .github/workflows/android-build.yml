@@ -2,7 +2,7 @@ name: Android Build
 
 on:
   push:
-    branches: [ "main", "v22", "v23-conduite-matin", "v23-spawn" ]
+    branches: [ "main", "v22", "v23-conduite-matin", "v23-spawn", "v23-dev173" ]
   workflow_dispatch:
 
 permissions:
@@ -52,3 +52,12 @@ jobs:
           cp app/build/outputs/apk/debug/*.apk CrestwoodRP-V23-spawn.apk
           gh release delete V23-spawn -y --cleanup-tag -R ${{ github.repository }} || true
           gh release create V23-spawn CrestwoodRP-V23-spawn.apk -R ${{ github.repository }} --target v23-spawn --prerelease --title "APK V22 corrige" --notes "V23 matin + choix du lieu d apparition (image 4 vignettes)"
+
+      - name: Publier l'APK dans la release V23-dev173 (code du developpeur + corrections)
+        if: github.ref == 'refs/heads/v23-dev173'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/*.apk CrestwoodRP-V23-dev173.apk
+          gh release delete V23-dev173 -y --cleanup-tag -R ${{ github.repository }} || true
+          gh release create V23-dev173 CrestwoodRP-V23-dev173.apk -R ${{ github.repository }} --target v23-dev173 --prerelease --title "APK V23 dev173" --notes "Code du developpeur (173 Mo) fusionne avec les corrections V23"

@@ -4390,6 +4390,12 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 Bitmap bitmap = android.graphics.BitmapFactory.decodeStream(input, null, options);
                 if (bitmap == null) return null;
                 int w = bitmap.getWidth(), h = bitmap.getHeight();
+                // [v41] image minuscule (ex. clear.png 2x2) : agrandie a 16x16, sinon le jeu la refuse et la piece du corps reste blanche
+                if (w < 16 || h < 16) {
+                    Bitmap big = Bitmap.createScaledBitmap(bitmap, Math.max(16, w), Math.max(16, h), false);
+                    if (big != bitmap) bitmap.recycle();
+                    bitmap = big; w = bitmap.getWidth(); h = bitmap.getHeight();
+                }
                 if (w > 512 || h > 512) {
                     float scale = 512f / Math.max(w, h);
                     Bitmap resized = Bitmap.createScaledBitmap(bitmap, Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)), true);
@@ -4462,11 +4468,9 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     private void openClothesPage(String json) {
         if (isFinishing()) return;
         NativeClothesPanel panel = null;
-        // [v23t] le magasin de vetements utilise d'abord la page assets/clothes (deux panneaux, comme la reference) ;
-        // le panneau natif ne sert que de secours si la page ne s'affiche pas.
-        if (clothesHtmlFailed) {
-            try { panel = ensureNativeClothes(); } catch (Throwable t) { Log.e(TAG, "[clothes] panneau natif : " + t.getMessage()); }
-        }
+        // [v23/dev173] le panneau natif (refait par le developpeur, comme la reference) est utilise en premier ;
+        // la page web assets/clothes ne sert que de secours.
+        try { panel = ensureNativeClothes(); } catch (Throwable t) { Log.e(TAG, "[clothes] panneau natif : " + t.getMessage()); }
         if (panel != null) {
             Log.i(TAG, "[clothes] ouverture du studio natif" + (clothesCreation ? " (creation)" : ""));
             clothesPageOpen = true;
@@ -5019,7 +5023,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
     // [v15] Parametres du jeu (page assets/config) : enregistres dans "display_settings" et appliques
     // au moteur (game/CwSettings.cpp) a chaque changement et au demarrage de la partie.
     // ------------------------------------------------------------------
-    private static final String[] GAME_SETTING_KEYS = {"fps_counter", "fps_limit", "draw_dist", "post_fx", "voice_btn", "cw_buttons", "res_scale", "gfx_preset", "hud_scale"};
+    private static final String[] GAME_SETTING_KEYS = {"fps_counter", "fps_limit", "draw_dist", "post_fx", "voice_btn", "cw_buttons", "res_scale", "gfx_preset", "hud_scale", "shadows", "fog"};
 
     private int gameSettingDefault(String key) {
         switch (key) {
@@ -5032,6 +5036,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
             case "res_scale": return 100;
             case "gfx_preset": return 2;
             case "hud_scale": return 100;
+            case "shadows": return 1;
+            case "fog": return 1;
             default: return 0;
         }
     }
@@ -5061,6 +5067,8 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
                 case "post_fx": applyGameSetting(4, value); break;
                 case "voice_btn": applyGameSetting(5, value); break;
                 case "cw_buttons": applyGameSetting(6, value); break;
+                case "shadows": applyGameSetting(7, value); break;   // [v28]
+                case "fog": applyGameSetting(8, value); break;       // [v28]
                 case "res_scale": { final String v = String.valueOf(value); runOnUiThread(() -> applyResolutionScale(v)); break; }
                 case "hud_scale": hudJs("window.HudApp && HudApp.setHudScale && HudApp.setHudScale(" + value + ")"); break;
                 default: break;
@@ -5080,7 +5088,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         for (String k : GAME_SETTING_KEYS) {
             if ("gfx_preset".equals(k) || "draw_dist".equals(k)) continue;
             // la limite FPS / la distance / l'echelle ne sont forcees que si le joueur les a changees
-            if (("fps_limit".equals(k) || "draw_dist".equals(k) || "res_scale".equals(k) || "post_fx".equals(k)) && !sp.contains("cw_" + k)) continue;
+            if (("fps_limit".equals(k) || "draw_dist".equals(k) || "res_scale".equals(k) || "post_fx".equals(k) || "shadows".equals(k) || "fog".equals(k)) && !sp.contains("cw_" + k)) continue;
             applyGameSettingPref(k, String.valueOf(sp.getInt("cw_" + k, gameSettingDefault(k))), false);
         }
     }

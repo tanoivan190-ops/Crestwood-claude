@@ -74,6 +74,17 @@ void Crestwood_ApplyGameSetting(int key, int value)
 		case 6:
 			g_cwCustomButtons.store(value != 0);
 			break;
+		case 7: {   // [v28] ombres (indicateur de rendu des ombres du moteur)
+			bool* sh = (bool*)Cw_GameSym("_ZN10COcclusion14bRenderShadowsE");
+			if (sh) *sh = (value != 0);
+			break;
+		}
+		case 8: {   // [v28] brouillard de distance
+			typedef void (*FogFn)(uint8_t);
+			FogFn fog = (FogFn)Cw_GameSym("_Z25emu_DistanceFogSetEnabledh");
+			if (fog) fog(value != 0 ? 1 : 0);
+			break;
+		}
 		default:
 			break;
 	}

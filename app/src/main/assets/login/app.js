@@ -302,21 +302,15 @@
   }
 
   // ---------------------------------------------------------------- musique (pistes de l'ecran de chargement)
-  const TRACKS = [
-    { src: "../loading/music/track1.mp3", title: "SPRINTER · Central Cee x Dave" },
-    { src: "../loading/music/track2.mp3", title: "PILIER · Ninho" },
-    { src: "../loading/music/track3.mp3", title: "PACMAN DE PANICAT · MC Ryan SP" },
-    { src: "../loading/music/track4.mp3", title: "EU PREFIRO A RUA · Pacman de Panicat" },
-    { src: "../loading/music/track5.mp3", title: "BASE AUTOMOTIVA · Pacman de Panicat" },
-    { src: "../loading/music/track6.mp3", title: "MERIDIAN · Tiakola x Dave" }
-  ];
+  const TRACKS = (window.CW_PLAYLIST || []).map((t) => ({ src: "../loading/" + t.src, title: t.title }));
+  if (!TRACKS.length) { const pl = document.querySelector(".cw-player"); if (pl) pl.style.display = "none"; }
   const audio = new Audio();
   audio.preload = "auto";
   let trackIndex = Math.floor(Math.random() * TRACKS.length), musicStopped = false, musicErrors = 0;
   const icon = $("musicIcon"), vol = $("musicVolume");
   const ICON_PAUSE = "M7 5h4v14H7zM13 5h4v14h-4z", ICON_PLAY = "M8 5v14l11-7z";
-  function loadTrack(i) { trackIndex = (i + TRACKS.length) % TRACKS.length; audio.src = TRACKS[trackIndex].src; $("musicTitle").textContent = TRACKS[trackIndex].title; }
-  function play() { if (musicStopped) return; const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
+  function loadTrack(i) { if (!TRACKS.length) return; trackIndex = (i + TRACKS.length) % TRACKS.length; audio.src = TRACKS[trackIndex].src; $("musicTitle").textContent = TRACKS[trackIndex].title; }
+  function play() { if (musicStopped || !TRACKS.length) return; const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
   function setVol(v) { v = Math.max(0, Math.min(100, Number(v) || 0)); audio.volume = v / 100; vol.style.setProperty("--v", v + "%"); }
   audio.addEventListener("play", () => icon.setAttribute("d", ICON_PAUSE));
   audio.addEventListener("pause", () => icon.setAttribute("d", ICON_PLAY));

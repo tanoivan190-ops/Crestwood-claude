@@ -13,14 +13,8 @@
   const SKIP_DELAY_MS=6000; // le bouton "Entrer en jeu" apparaît 6 s après le début de la connexion
 
   // ---------- Lecteur de musique (pistes dans music/) ----------
-  const TRACKS=[
-    {src:'music/track1.mp3',title:'SPRINTER - CENTRAL CEE x DAVE'},
-    {src:'music/track2.mp3',title:'PILIER - NINHO'},
-    {src:'music/track3.mp3',title:'PACMAN DE PANICAT - MC RYAN SP, MC POZE DO RODO, RODRIGO DO CN'},
-    {src:'music/track4.mp3',title:'PACMAN DE PANICAT, EU PREFIRO A RUA'},
-    {src:'music/track5.mp3',title:'PACMAN DE PANICAT - BASE AUTOMOTIVA'},
-    {src:'music/track6.mp3',title:'MERIDIAN - TIAKOLA x DAVE'}
-  ];
+  const TRACKS=(window.CW_PLAYLIST||[]).slice();
+  if(!TRACKS.length){var _pl=document.getElementById('trackTitle');var _pb=_pl&&(_pl.closest('.player,.cw-player,.music,.music-player')||_pl.parentElement);if(_pb)_pb.style.display='none';}
   const audio=new Audio();
   audio.preload='auto';
   const titleEl=$('trackTitle'),playBtn=$('play'),playIcon=$('playIcon'),prevBtn=$('prev'),nextBtn=$('next'),vol=$('vol');
@@ -32,12 +26,13 @@
     playBtn.setAttribute('aria-label',playing?'Pause':'Lecture');
   }
   function loadTrack(i){
+    if(!TRACKS.length)return;
     trackIndex=(i+TRACKS.length)%TRACKS.length;
     audio.src=TRACKS[trackIndex].src;
     titleEl.textContent=TRACKS[trackIndex].title;
   }
   function playAudio(){
-    if(stopped)return;
+    if(stopped||!TRACKS.length)return;
     const p=audio.play();
     if(p&&typeof p.catch==='function')p.catch(()=>showIcon(false));
   }

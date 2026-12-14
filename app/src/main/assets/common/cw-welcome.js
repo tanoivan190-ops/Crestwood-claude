@@ -222,11 +222,42 @@
       card.appendChild(head); card.appendChild(body); card.appendChild(foot);
     }
 
-    if (!I || !I.chosen) langStep(); else rulesStep();
+    // [v23ab] francais par defaut : plus d'ecran de choix, la langue se change via le bouton en haut
+    if (I && !I.chosen) { savePref("cw.lang", "fr"); if (I.live) I.live("fr"); }
+    rulesStep();
   }
 
+
+  // [v23ab] petit bouton de langue (haut droite) : on touche, les langues s'affichent en ligne, on choisit
+  function langButton() {
+    if (!I || document.getElementById("cwlb")) return;
+    var st = document.createElement("style");
+    st.textContent = ".cwlb{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:9990;display:flex;flex-direction:row-reverse;align-items:center;gap:6px;font-family:'CwMontW',Roboto,system-ui,sans-serif}"
+      + ".cwlb button{width:38px;height:38px;padding:5px;border:1px solid rgba(255,255,255,.22);border-radius:9px;background:rgba(12,14,19,.72);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 8px/1 sans-serif;letter-spacing:.08em}"
+      + ".cwlb button svg{width:100%;height:auto;border-radius:2px;display:block}"
+      + ".cwlb .opt{display:none}.cwlb.open .opt{display:flex}.cwlb .opt.on{border-color:#3b82ff;background:rgba(59,130,255,.3)}"
+      + "@font-face{font-family:'CwMontW';src:url('../common/fonts/montserrat_bold.ttf') format('truetype');font-weight:700}";
+    document.head.appendChild(st);
+    var box = el("div", "cwlb"); box.id = "cwlb";
+    var cur = I.lang || "fr";
+    var main = el("button", "", FLAGS[cur] + "<span>" + cur.toUpperCase() + "</span>");
+    main.type = "button"; main.setAttribute("aria-label", "Langue / Language");
+    box.appendChild(main);
+    LANGS.forEach(function (l) {
+      var b = el("button", "opt" + (l[0] === cur ? " on" : ""), FLAGS[l[0]] + "<span>" + l[1] + "</span>");
+      b.type = "button"; b.setAttribute("aria-label", l[2]);
+      b.addEventListener("click", function () {
+        box.classList.remove("open");
+        if (l[0] !== (I.lang || "fr")) { savePref("cw.lang", l[0]); I.set(l[0]); }
+      });
+      box.appendChild(b);
+    });
+    main.addEventListener("click", function () { box.classList.toggle("open"); });
+    document.body.appendChild(box);
+  }
   ready(function () {
     if (I) I.apply(document.body);
+    langButton();
     if (!accepted || !I || !I.chosen) show();
     else { var terms = document.getElementById("acceptTerms"); if (terms) terms.checked = true; }
   });

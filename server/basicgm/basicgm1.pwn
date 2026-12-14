@@ -8363,7 +8363,7 @@ stock Map_OnCommand(playerid, const cmdtext[])
 #define MS_LOAD_MARGIN        260.0       // [v27] distance de chargement au-dela du rayon de la case (avant 220) : identique pour tous
 #define MS_UNLOAD_MARGIN      340.0       // (avant 300)
 #define MS_MIN_DRAW           300.0       // [v27] distance d'affichage minimale d'un objet (les .map MTA convertis arrivaient a 150-200 m)
-#define MS_PER_TICK           40          // [v28] 60 -> 40 : moins de pics en arrivant sur un mapping ; cout max par tick et par joueur (objet = 1, + 1 par texture/texte) : anti-crash
+#define MS_PER_TICK           16          // [v23z] 40 -> 16 : chargement etale, moins d'a-coups en marchant ; [v28] 60 -> 40 : moins de pics en arrivant sur un mapping ; cout max par tick et par joueur (objet = 1, + 1 par texture/texte) : anti-crash
 #define MS_TICK_MS            250
 #define MS_TP_DIST            120.0       // deplacement > 120 m entre deux ticks = teleportation
 #define MS_TP_PAUSE           2           // ticks sans creation apres une teleportation (le client libere l'ancien mapping)

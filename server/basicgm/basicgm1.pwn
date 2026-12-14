@@ -8781,6 +8781,7 @@ enum E_ENTRY
 new g_Entries[PORTAL_MAX][E_ENTRY];
 new g_EntryCount;
 new g_EntryColDone;
+new g_EntryArchDone;
 
 new g_EntryPickupOut[PORTAL_MAX];
 new g_EntryPickupIn[PORTAL_MAX];
@@ -8934,7 +8935,14 @@ stock Entry_LoadDB()
 	if (g_JobDB == DB:0) return 0;
 	db_free_result(db_query(g_JobDB, "CREATE TABLE IF NOT EXISTS map_portals (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL DEFAULT 'Portail', ox REAL DEFAULT 0, oy REAL DEFAULT 0, oz REAL DEFAULT 0, ix REAL DEFAULT 0, iy REAL DEFAULT 0, iz REAL DEFAULT 0, ia REAL DEFAULT 0)"));
 	if (!g_EntryColDone) { g_EntryColDone = 1; db_free_result(db_query(g_JobDB, "ALTER TABLE map_portals ADD COLUMN interior INTEGER DEFAULT 0")); db_free_result(db_query(g_JobDB, "ALTER TABLE map_portals ADD COLUMN blip INTEGER DEFAULT 0")); }   // [v22] ignore si deja presente
-	new DBResult:res = db_query(g_JobDB, "SELECT id, name, ox, oy, oz, ix, iy, iz, ia, interior, blip FROM map_portals ORDER BY id");
+	// [v23aa] toutes les entrees existantes sont archivees UNE fois (colonne "archive") ; celles posees ensuite restent actives
+	if (!g_EntryArchDone)
+	{
+		g_EntryArchDone = 1;
+		new DBResult:ra = db_query(g_JobDB, "ALTER TABLE map_portals ADD COLUMN archive INTEGER DEFAULT 0");
+		if (ra != DBResult:0) { db_free_result(ra); db_free_result(db_query(g_JobDB, "UPDATE map_portals SET archive = 1")); printf("[PORTAILS] toutes les entrees existantes sont desactivees (archive)."); }
+	}
+	new DBResult:res = db_query(g_JobDB, "SELECT id, name, ox, oy, oz, ix, iy, iz, ia, interior, blip FROM map_portals WHERE archive = 0 ORDER BY id");
 	if (res == DBResult:0) return 0;
 	new rows = db_num_rows(res), f[40];
 	for (new r = 0; r < rows && g_EntryCount < PORTAL_MAX; r++)

@@ -24239,12 +24239,12 @@ main()
 //  KIT DE DEPART (converti de la ressource MTA "bpc_kitinicial")
 // ------------------------------------------------------------
 //  Une seule fois par compte : a la premiere apparition (ou /kit), une fenetre propose le kit.
-//  Contenu : une Blista Compact (rangee dans le garage), un iPhone, une carte SIM, 10 Eau Kirene,
+//  Contenu : une Phoenix (rangee dans le garage), un iPhone, une carte SIM, 10 Eau Kirene,
 //  et KIT_CASH en liquide. Donnees : table kit_claimed de crestwood_inventory.db
 // ============================================================
 #define KIT_DIALOG            9790
 #define KIT_CASH              5000
-#define KIT_VEHICLE           496         // Blista Compact (le "Gol G3" du kit MTA)
+#define KIT_VEHICLE           603         // [v23ac] Phoenix offerte a l'arrivee (avant : Blista Compact 496)
 #define KIT_COL               0x33CC33FF
 
 new g_KitAsked[MAX_PLAYERS];
@@ -24271,7 +24271,7 @@ stock Kit_Show(playerid)
 {
 	new txt[700];
 	format(txt, sizeof txt, "{FFFFFF}Bienvenue sur {D6B25E}Crestwood RP{FFFFFF} !\n\nVoici ton {D6B25E}kit de depart{FFFFFF}, offert une seule fois :\n\n\
-{D6B25E}-{FFFFFF} une voiture Blista Compact (elle t'attend dans n'importe quel garage)\n\
+{D6B25E}-{FFFFFF} une voiture Phoenix (elle t'attend dans n'importe quel garage)\n\
 {D6B25E}-{FFFFFF} un iPhone + une carte SIM (ton numero de telephone)\n\
 {D6B25E}-{FFFFFF} 10 bouteilles d'Eau Kirene\n\
 {D6B25E}-{FFFFFF} %d $ en liquide\n\nAppuie sur {D6B25E}Recuperer{FFFFFF} pour tout recevoir.", KIT_CASH);
@@ -24303,7 +24303,7 @@ stock Kit_Give(playerid)
 	Inv_SetQty(playerid, "eau_kirene", Inv_GetQty(playerid, "eau_kirene") + 10);
 	GivePlayerMoney(playerid, KIT_CASH);
 	SetPlayerHealth(playerid, 100.0);
-	SendClientMessage(playerid, KIT_COL, "Kit de depart recupere ! Ta Blista t'attend au garage, ton iPhone et ta puce sont dans ton sac.");
+	SendClientMessage(playerid, KIT_COL, "Kit de depart recupere ! Ta Phoenix t'attend au garage, ton iPhone et ta puce sont dans ton sac.");
 	return 1;
 }
 

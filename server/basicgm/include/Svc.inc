@@ -29,8 +29,8 @@ new g_SvcPumpCount;
 new Float:g_SvcRentPts[SVC_MAX_RENT][3];
 new g_SvcRentCount;
 // modele, prix (30 min)
-new const g_SvcRent[][2] = { {462, 150}, {481, 50}, {510, 80}, {496, 600}, {461, 900} };
-new const g_SvcRentName[][] = { "Faggio (scooter)", "BMX", "VTT", "Blista Compact", "PCJ-600" };
+new const g_SvcRent[][2] = { {462, 150}, {481, 50}, {546, 700}, {461, 900} };   // [v23ai] moto, velo, Intruder
+new const g_SvcRentName[][] = { "Faggio (scooter)", "BMX", "Intruder", "PCJ-600" };
 
 new g_SvcOpen[MAX_PLAYERS];
 new g_SvcView[MAX_PLAYERS];          // 1 pompe, 2 location

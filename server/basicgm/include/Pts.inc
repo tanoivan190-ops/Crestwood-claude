@@ -215,6 +215,8 @@ stock Pts_LoadAll()
 	if (Cw_OnceDB(g_PtDB, "mta_points_v30")) Pts_SeedMta();   // [v30b] emplacements du gamemode MTA ECLIPSE
 	// [v23ag] retire une seule fois les superettes posees automatiquement (elles ont un nom) ; celles posees avec /png n'ont pas de nom
 	if (Cw_OnceDB(g_PtDB, "purge_shops_v23ag")) db_free_result(db_query(g_PtDB, "DELETE FROM cw_points WHERE type = 2 AND name <> ''"));
+	// [v23ai] retire une seule fois les locations posees automatiquement (nommees) ; le staff les repose dans les parkings avec /png 5
+	if (Cw_OnceDB(g_PtDB, "purge_rent_v23ai")) db_free_result(db_query(g_PtDB, "DELETE FROM cw_points WHERE type = 4 AND name <> ''"));
 	if (Cw_OnceDB(g_PtDB, "airport_rent_v23")) Pts_SeedOne(PT_RENT, "Location aeroport", 1945.0, -2178.0, 13.55, 90.0);   // [v23] location devant l'aeroport (deplacable avec /points)
 	new DBResult:res = db_query(g_PtDB, "SELECT id, type, sub, name, x, y, z, a FROM cw_points ORDER BY id");
 	if (res == DBResult:0) return 0;

@@ -51,6 +51,7 @@ stock Bike_Load()
 	g_BikeCount = 0;
 	if (g_C23DB == DB:0) return 0;
 	C23_Exec("CREATE TABLE IF NOT EXISTS c25_bikes (id INTEGER PRIMARY KEY AUTOINCREMENT, x REAL, y REAL, z REAL)");
+	if (Cw_OnceDB(g_C23DB, "bikes_purge_v23ai")) C23_Exec("DELETE FROM c25_bikes");   // [v23ai] locations de velo posees partout : retirees (la location se fait dans les parkings, /png 5)
 	new DBResult:r = db_query(g_C23DB, "SELECT id, x, y, z FROM c25_bikes ORDER BY id");
 	if (r == DBResult:0) return 0;
 	new f[24], n = db_num_rows(r);

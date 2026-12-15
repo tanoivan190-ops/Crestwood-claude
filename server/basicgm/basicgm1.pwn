@@ -992,7 +992,7 @@ new const g_VehName[][] =
 	"Picador",
 	"SWAT",
 	"Alpha",
-	"Phoenix",
+	"Chevrolet C",   // [v23ai] affichage (le nom "Phoenix" fonctionne toujours pour faire apparaitre le vehicule)
 	"Glendale Shit",
 	"Sadler Shit",
 	"Baggage Trailer A",
@@ -1035,6 +1035,7 @@ stock Veh_FindModel(const input[])
 		return 0;
 	}
 
+	if (!strcmp(input, "phoenix", true) || !strcmp(input, "chevrolet", true) || !strcmp(input, "chevrolet c", true)) return 603;   // [v23ai]
 	for (new i = 0; i < sizeof(g_VehName); i++)
 	{
 		if (!strcmp(g_VehName[i], input, true)) return 400 + i;

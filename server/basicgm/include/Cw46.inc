@@ -576,6 +576,7 @@ stock Dt_Build(forid, out[], size)
 
 stock Dt_SendTo(playerid)
 {
+	return 1;   // [v23aj] le dialogue "@tags" s'affichait a l'ecran : plus d'envoi (l'identifiant du jour reste dans la notification)
 	if (!IsPlayerConnected(playerid) || !g_AuthLogged[playerid]) return 0;
 	new list[2048];
 	Dt_Build(playerid, list, sizeof list);

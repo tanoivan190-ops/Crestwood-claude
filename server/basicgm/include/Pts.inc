@@ -217,6 +217,16 @@ stock Pts_LoadAll()
 	if (Cw_OnceDB(g_PtDB, "purge_shops_v23ag")) db_free_result(db_query(g_PtDB, "DELETE FROM cw_points WHERE type = 2 AND name <> ''"));
 	// [v23ai] retire une seule fois les locations posees automatiquement (nommees) ; le staff les repose dans les parkings avec /png 5
 	if (Cw_OnceDB(g_PtDB, "purge_rent_v23ai")) db_free_result(db_query(g_PtDB, "DELETE FROM cw_points WHERE type = 4 AND name <> ''"));
+	// [v23aj] locations dans Los Santos (une fois) : 18 points repartis, avec une vendeuse (PNJ skin 12) a cote
+	if (Cw_OnceDB(g_PtDB, "seed_rent_v23aj"))
+	{
+		for (new k = 0; k < sizeof g_JobPool; k++)
+		{
+			new q[200];
+			format(q, sizeof q, "INSERT INTO cw_points (type, sub, name, x, y, z, a) VALUES (4, 0, 'Location', %f, %f, %f, 0.0)", g_JobPool[k][0], g_JobPool[k][1], g_JobPool[k][2]);
+			db_free_result(db_query(g_PtDB, q));
+		}
+	}
 	if (Cw_OnceDB(g_PtDB, "airport_rent_v23")) Pts_SeedOne(PT_RENT, "Location aeroport", 1945.0, -2178.0, 13.55, 90.0);   // [v23] location devant l'aeroport (deplacable avec /points)
 	new DBResult:res = db_query(g_PtDB, "SELECT id, type, sub, name, x, y, z, a FROM cw_points ORDER BY id");
 	if (res == DBResult:0) return 0;

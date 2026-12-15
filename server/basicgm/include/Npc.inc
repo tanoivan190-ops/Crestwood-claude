@@ -322,6 +322,9 @@ stock Npc_SeedRow(const name[], skin, role, anim, Float:x, Float:y, Float:z, Flo
 stock Npc_SeedDefault()
 {
 	if (g_NpcDB == DB:0) return 0;
+	// [v23aj] une vendeuse de location (skin 12) a cote de chaque point de location, une seule fois
+	if (Cw_OnceDB(g_NpcDB, "npc_rent_v23aj"))
+		for (new k = 0; k < sizeof g_JobPool; k++) Npc_SeedRow("Location", 12, NPC_ROLE_AMBIANCE, 6, g_JobPool[k][0] + 2.0, g_JobPool[k][1] + 1.0, g_JobPool[k][2], 180.0);
 	// [v23ag] retire une seule fois les vendeurs poses automatiquement dehors (le staff pose les siens avec /pnj 1, /pnj 2)
 	if (Cw_OnceDB(g_NpcDB, "npc_purge_vendors_v23ag")) Npc_Exec("DELETE FROM npcs WHERE role = 1 AND name = 'Vendeur' AND interior = 0");
 	// [v23] doublons : deux PNJ du meme role a moins de 3 m l'un de l'autre -> on n'en garde qu'un

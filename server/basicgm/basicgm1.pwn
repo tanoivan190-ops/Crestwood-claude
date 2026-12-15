@@ -3335,6 +3335,8 @@ stock Fac_InitDB()
 	db_free_result(db_query(g_FacDB, "CREATE TABLE IF NOT EXISTS factions (id INTEGER PRIMARY KEY, name TEXT NOT NULL, shortname TEXT NOT NULL DEFAULT 'None', leader TEXT NOT NULL DEFAULT 'Pending', type INTEGER NOT NULL DEFAULT 1, color INTEGER NOT NULL DEFAULT 0, rankcount INTEGER NOT NULL DEFAULT 6)"));
 	db_free_result(db_query(g_FacDB, "CREATE TABLE IF NOT EXISTS factionranks (faction INTEGER NOT NULL, rank INTEGER NOT NULL, name TEXT NOT NULL, pay INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (faction, rank))"));
 	db_free_result(db_query(g_FacDB, "CREATE TABLE IF NOT EXISTS factionskins (faction INTEGER NOT NULL, slot INTEGER NOT NULL, skin INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (faction, slot))"));
+	// [v23ak] vestiaires de police poses sur la route : retires une seule fois
+	if (Cw_OnceDB(g_FacDB, "lockers_purge_v23ak")) db_free_result(db_query(g_FacDB, "DELETE FROM lockers"));
 	print("[FACTIONS] Base prete.");
 	Fac_LoadAll();
 	return 1;
@@ -21660,6 +21662,7 @@ stock Gar_InitDB()
 	}
 	db_free_result(db_query(g_GarDB, "CREATE TABLE IF NOT EXISTS garages (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL DEFAULT 'Garage', x REAL, y REAL, z REAL, sx REAL, sy REAL, sz REAL, sa REAL)"));
 	db_free_result(db_query(g_GarDB, "CREATE TABLE IF NOT EXISTS vetpoints (id INTEGER PRIMARY KEY AUTOINCREMENT, x REAL, y REAL, z REAL)"));
+	if (Cw_OnceDB(g_GarDB, "vetpoints_purge_v23ak")) db_free_result(db_query(g_GarDB, "DELETE FROM vetpoints"));   // [v23ak] points de vestiaire/vetements poses sur la route : retires (la vendeuse /pnj 2 ouvre le vestiaire)
 	db_free_result(db_query(g_GarDB, "CREATE TABLE IF NOT EXISTS vehicles (id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT COLLATE NOCASE NOT NULL, model INTEGER NOT NULL, c1 INTEGER DEFAULT 1, c2 INTEGER DEFAULT 1, price INTEGER DEFAULT 50000, hp REAL DEFAULT 1000, fuel INTEGER DEFAULT 100)"));
 	// [GARAGE PRO v16] colonnes ajoutees (sans effet si elles existent deja)
 	Gar_Exec("ALTER TABLE vehicles ADD COLUMN nick TEXT DEFAULT ''");

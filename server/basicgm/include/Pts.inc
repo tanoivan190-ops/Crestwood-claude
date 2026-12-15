@@ -697,6 +697,7 @@ stock Pts_OnCommand(playerid, const cmdtext[])
 		new pr[40];
 		format(pr, sizeof pr, "ptnew %d %d", ptype, sub);
 		Pts_Action(playerid, pr);
+		CallLocalFunction("Npc_PngAuto", "ii", playerid, n);   // [v23ak] pose aussi le PNJ qui va avec
 		return 1;
 	}
 	if (!strcmp(cmdtext, "/mappings", true) || !strcmp(cmdtext, "/points", true) || !strcmp(cmdtext, "/lieux", true))

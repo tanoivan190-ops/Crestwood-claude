@@ -177,6 +177,24 @@ stock Npc_Pay(playerid, amount, const reason[])
 	return 0;
 }
 
+// [v23ak] /png : PNJ pose avec l'icone (1 boutique, 2 emploi, 3 banque, 5 location)
+forward Npc_PngAuto(playerid, n);
+public Npc_PngAuto(playerid, n)
+{
+	new pm[48], pmsg[144], pok;
+	switch (n)
+	{
+		case 1: format(pm, sizeof pm, "vendeur 141 Vendeuse");
+		case 2: format(pm, sizeof pm, "employeur 17 Employeur");
+		case 3: format(pm, sizeof pm, "banquier 187 Banquier");
+		case 5: format(pm, sizeof pm, "ambiance 12 Location");
+		default: return 0;
+	}
+	Npc_AdminAction(playerid, "npcadd", "", pm, pmsg, sizeof pmsg, pok);
+	Npc_Msg(playerid, pok ? NPC_COL_OK : NPC_COL_ERR, pmsg);
+	return 1;
+}
+
 stock Npc_RoleFromName(const s[])
 {
 	if (s[0] >= '0' && s[0] <= '9') { new r = strval(s); return (r >= 0 && r < NPC_ROLE_COUNT) ? r : -1; }

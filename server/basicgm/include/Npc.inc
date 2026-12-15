@@ -322,6 +322,8 @@ stock Npc_SeedRow(const name[], skin, role, anim, Float:x, Float:y, Float:z, Flo
 stock Npc_SeedDefault()
 {
 	if (g_NpcDB == DB:0) return 0;
+	// [v23ag] retire une seule fois les vendeurs poses automatiquement dehors (le staff pose les siens avec /pnj 1, /pnj 2)
+	if (Cw_OnceDB(g_NpcDB, "npc_purge_vendors_v23ag")) Npc_Exec("DELETE FROM npcs WHERE role = 1 AND name = 'Vendeur' AND interior = 0");
 	// [v23] doublons : deux PNJ du meme role a moins de 3 m l'un de l'autre -> on n'en garde qu'un
 	if (Cw_OnceDB(g_NpcDB, "npc_dedupe_v23e")) Npc_Exec("DELETE FROM npcs WHERE rowid IN (SELECT a.rowid FROM npcs a JOIN npcs b ON a.role = b.role AND a.interior = b.interior AND a.vw = b.vw AND a.rowid > b.rowid AND abs(a.x - b.x) < 3.0 AND abs(a.y - b.y) < 3.0)");
 	// [v23f] retire les vendeurs poses DANS les superettes (plantage du client a l'entree : skin 211 dans l'interieur)
@@ -1328,7 +1330,11 @@ stock Npc_OnDialog(playerid, dialogid, response, listitem)
 		if (!IsPlayerInRangeOfPoint(playerid, NPC_RANGE + 2.0, g_NpcPos[i][0], g_NpcPos[i][1], g_NpcPos[i][2])) return Npc_Msg(playerid, NPC_COL_ERR, "Tu t'es eloigne du PNJ.");
 		switch (g_NpcTalkOpt[playerid][listitem])
 		{
-			case 1: Shop_Open(playerid);
+			case 1:
+			{
+				if (!strcmp(g_NpcName[i], "Vetements", true, 9)) Cloth_OnCommand(playerid, "/vetements");   // [v23ag] vendeuse de vetements : ouvre le vestiaire
+				else Shop_Open(playerid);
+			}
 			case 2:
 			{
 				if (Bank_IsNearPoint(playerid)) Bank_Open(playerid);
@@ -1486,9 +1492,31 @@ stock Npc_OnCommand(playerid, const cmdtext[])
 	{
 		Npc_Msg(playerid, NPC_COL, "PNJ (staff 4+) : panneau admin > Monde > PNJ, ou :");
 		Npc_Msg(playerid, NPC_COL_INFO, "/pnj creer <role> <skin> <nom>   roles : vendeur banquier guide instructeur coursier securite etatcivil ambiance");
+		Npc_Msg(playerid, NPC_COL_INFO, "/pnj 1 vendeuse boutique | 2 vendeuse vetements | 3 banquier | 4 guide | 5 pilote | 6 coursier | 7 garde | 8 etat civil | 9 passant | 10 employeur");
 		Npc_Msg(playerid, NPC_COL_INFO, "/pnj liste  |  /pnj tp <id>  |  /pnj ici <id>  |  /pnj suppr <id>");
 		Npc_Msg(playerid, NPC_COL_INFO, "/pnj role <id> <role>  |  /pnj anim <id> <0-11>  |  /pnj skin <id> <skin>  |  /pnj nom <id> <nom>");
 		return 1;
+	}
+	// [v23ag] /pnj <1-10> : pose un PNJ pret a l'emploi a ta position
+	if (sub[0] >= '0' && sub[0] <= '9')
+	{
+		new n = strval(sub), pm[48], pmsg[144], pok;
+		switch (n)
+		{
+			case 1:  format(pm, sizeof pm, "vendeur 141 Vendeuse");
+			case 2:  format(pm, sizeof pm, "vendeur 12 Vetements");
+			case 3:  format(pm, sizeof pm, "banquier 187 Banquier");
+			case 4:  format(pm, sizeof pm, "guide 20 Guide");
+			case 5:  format(pm, sizeof pm, "instructeur 61 Pilote");
+			case 6:  format(pm, sizeof pm, "coursier 202 Coursier");
+			case 7:  format(pm, sizeof pm, "securite 71 Garde");
+			case 8:  format(pm, sizeof pm, "etatcivil 150 Etat civil");
+			case 9:  format(pm, sizeof pm, "ambiance 50 Passant");
+			case 10: format(pm, sizeof pm, "employeur 17 Employeur");
+			default: return Npc_Msg(playerid, NPC_COL_ERR, "PNJ 1 a 10 seulement : tape /pnj 0 pour la liste."), 1;
+		}
+		Npc_AdminAction(playerid, "npcadd", "", pm, pmsg, sizeof pmsg, pok);
+		return Npc_Msg(playerid, pok ? NPC_COL_OK : NPC_COL_ERR, pmsg), 1;
 	}
 	Bank_NextToken(cmdtext, idx, a1, sizeof a1);
 	new msg[144], ok, action[16], arg[48];

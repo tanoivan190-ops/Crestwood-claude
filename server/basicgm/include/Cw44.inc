@@ -99,8 +99,8 @@ stock Cas_Load()
 	for (new i = 0; i < g_CasCount; i++) if (g_CasLabel[i] != Text3D:INVALID_3DTEXT_ID) { Delete3DTextLabel(g_CasLabel[i]); g_CasLabel[i] = Text3D:INVALID_3DTEXT_ID; }
 	g_CasCount = 0;
 	if (g_C44DB == DB:0) return 0;
-	if (!C44_Int("SELECT COUNT(*) FROM casino_points"))
-		C44_Exec("INSERT INTO casino_points (name, x, y, z) VALUES ('Casino Alhambra', 1836.7, -1682.4, 13.3)");
+	// [v23ag] casino pose automatiquement : retire (plus d'insertion automatique)
+	C44_Exec("DELETE FROM casino_points WHERE name = 'Casino Alhambra' AND x > 1836.0 AND x < 1837.5");
 	new DBResult:r = db_query(g_C44DB, "SELECT id, name, x, y, z FROM casino_points ORDER BY id");
 	if (r == DBResult:0) return 0;
 	new f[32];

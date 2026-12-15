@@ -664,6 +664,27 @@ stock Pts_OnConnect(playerid)
 stock Pts_OnCommand(playerid, const cmdtext[])
 {
 	if (!strcmp(cmdtext, "/mapact ", true, 8)) { Pts_Action(playerid, cmdtext[8]); return 1; }
+	// [v23af] /png <1-5> : pose l'icone (point) ici. 1 boutique, 2 emploi (+ numero du metier), 3 banque, 4 essence, 5 location
+	if (!strcmp(cmdtext, "/png", true, 4) && (cmdtext[4] == 0 || cmdtext[4] == ' '))
+	{
+		if (!Pts_IsAdmin(playerid)) return 0;
+		new n = strval(cmdtext[4]), sub = 0, pi = 4;
+		while (cmdtext[pi] == ' ') pi++;
+		while (cmdtext[pi] > ' ') pi++;          // saute le numero
+		while (cmdtext[pi] == ' ') pi++;
+		if (n == 2) { sub = strval(cmdtext[pi]); }
+		new ptype = 0;
+		switch (n) { case 1: ptype = PT_SHOP; case 2: ptype = PT_JOB; case 3: ptype = PT_BANK; case 4: ptype = PT_PUMP; case 5: ptype = PT_RENT; }
+		if (!ptype || (ptype == PT_JOB && (sub < 1 || sub > JOB_COUNT)))
+		{
+			Pts_Msg(playerid, 0, "Usage : /png 1 (boutique) | /png 2 <metier 1-9> (emploi) | /png 3 (banque) | /png 4 (essence) | /png 5 (location)");
+			return 1;
+		}
+		new pr[40];
+		format(pr, sizeof pr, "ptnew %d %d", ptype, sub);
+		Pts_Action(playerid, pr);
+		return 1;
+	}
 	if (!strcmp(cmdtext, "/mappings", true) || !strcmp(cmdtext, "/points", true) || !strcmp(cmdtext, "/lieux", true))
 	{
 		if (!Pts_IsAdmin(playerid)) return 0;

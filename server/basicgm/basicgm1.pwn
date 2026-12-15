@@ -16409,7 +16409,8 @@ stock MapObj_OnInit()
 	MapReg_Begin("Bureau Glenpark");            MapImp_BureauGlenpark(); MapReg_End();
 	MapReg_Begin("Mini-banque");                MapImp_MiniBanque();     MapReg_End();
 	MapReg_Begin("Cyber cafe");                 MapImp_CyberCafe();      MapReg_End();
-	MapReg_Begin("Station Idlewood");           MapImp_IdlewoodGST();    MapReg_End();   // [v23r] reactivee avec ses 12 retraits
+	// [v23ae] mapping "Station Idlewood" retire (modeles absents du jeu) : la station GTA d'origine reste
+	//MapReg_Begin("Station Idlewood");           MapImp_IdlewoodGST();    MapReg_End();   // [v23r] reactivee avec ses 12 retraits
 	// [v21] plus besoin de recompiler : /mapdata on (staff) cree scriptfiles/mappings/data_ok.txt, actif au redemarrage
 	g_MapData = MapData_Next();
 	if (g_MapData)

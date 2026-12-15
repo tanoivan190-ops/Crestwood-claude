@@ -89,6 +89,132 @@ stock C46_Int(DB:db, const q[])
 	return v;
 }
 
+
+// ============================================================
+//  [v23al] TERRITOIRES DES GANGS : zones colorees sur la carte + message en entrant
+//  Staff : /terr liste | /terr <gang 1-4> a | /terr <gang 1-4> b (2 coins -> nouvelle zone) | /terr suppr <id>
+// ============================================================
+#define TERR_MAX 16
+new g_TerrId[TERR_MAX], g_TerrGang[TERR_MAX], Float:g_TerrR[TERR_MAX][4], g_TerrZone[TERR_MAX], g_TerrCount;
+new g_TerrIn[MAX_PLAYERS], Float:g_TerrCx[MAX_PLAYERS], Float:g_TerrCy[MAX_PLAYERS], g_TerrCg[MAX_PLAYERS];
+new const g_TerrCol[GANG_COUNT + 1] = { 0, 0x4DA8FF66, 0x3DDC9766, 0xFF4D4D66, 0xA855F766 };
+
+stock Terr_Show(playerid)
+{
+	for (new z = 0; z < g_TerrCount; z++) GangZoneShowForPlayer(playerid, g_TerrZone[z], g_TerrCol[g_TerrGang[z]]);
+	return 1;
+}
+
+stock Terr_Load()
+{
+	for (new z = 0; z < g_TerrCount; z++) GangZoneDestroy(g_TerrZone[z]);
+	g_TerrCount = 0;
+	if (g_C46DB == DB:0) return 0;
+	C46_Exec("CREATE TABLE IF NOT EXISTS terr (id INTEGER PRIMARY KEY AUTOINCREMENT, gang INTEGER, x1 REAL, y1 REAL, x2 REAL, y2 REAL)");
+	if (!C46_Int(g_C46DB, "SELECT COUNT(*) FROM terr"))
+	{
+		// zones de depart (a ajuster avec /terr) : Cold Blooded = Willowfield, Jungle Boys = Grove, Silent Killers = East LS, Royal Vipers = Idlewood/Jefferson
+		C46_Exec("INSERT INTO terr (gang, x1, y1, x2, y2) VALUES (1, 1900.0, -2100.0, 2250.0, -1850.0)");
+		C46_Exec("INSERT INTO terr (gang, x1, y1, x2, y2) VALUES (2, 2380.0, -1760.0, 2560.0, -1620.0)");
+		C46_Exec("INSERT INTO terr (gang, x1, y1, x2, y2) VALUES (3, 2380.0, -1580.0, 2700.0, -1380.0)");
+		C46_Exec("INSERT INTO terr (gang, x1, y1, x2, y2) VALUES (4, 1950.0, -1780.0, 2250.0, -1610.0)");
+	}
+	new DBResult:r = db_query(g_C46DB, "SELECT id, gang, x1, y1, x2, y2 FROM terr ORDER BY id LIMIT 16");
+	if (r == DBResult:0) return 0;
+	new f[24];
+	for (new n = db_num_rows(r), i = 0; i < n && g_TerrCount < TERR_MAX; i++)
+	{
+		new z = g_TerrCount;
+		db_get_field(r, 0, f, sizeof f); g_TerrId[z] = strval(f);
+		db_get_field(r, 1, f, sizeof f); g_TerrGang[z] = strval(f);
+		if (g_TerrGang[z] < 1 || g_TerrGang[z] > GANG_COUNT) { db_next_row(r); continue; }
+		for (new k = 0; k < 4; k++) { db_get_field(r, 2 + k, f, sizeof f); g_TerrR[z][k] = floatstr(f); }
+		g_TerrZone[z] = GangZoneCreate(g_TerrR[z][0], g_TerrR[z][1], g_TerrR[z][2], g_TerrR[z][3]);
+		g_TerrCount++;
+		db_next_row(r);
+	}
+	db_free_result(r);
+	for (new p = 0, m = GetMaxPlayers(); p < m; p++) if (IsPlayerConnected(p)) Terr_Show(p);
+	printf("[TERRITOIRES] %d zone(s).", g_TerrCount);
+	return 1;
+}
+
+stock Terr_Tick()
+{
+	for (new p = 0, m = GetMaxPlayers(); p < m; p++)
+	{
+		if (!IsPlayerConnected(p) || !g_AuthLogged[p] || IsPlayerNPC(p)) continue;
+		new Float:x, Float:y, Float:z, now = -1;
+		GetPlayerPos(p, x, y, z);
+		for (new t = 0; t < g_TerrCount; t++)
+			if (x >= g_TerrR[t][0] && x <= g_TerrR[t][2] && y >= g_TerrR[t][1] && y <= g_TerrR[t][3]) { now = t; break; }
+		if (now != g_TerrIn[p])
+		{
+			g_TerrIn[p] = now;
+			new msg[96];
+			if (now >= 0) format(msg, sizeof msg, "Territoire des %s", g_TerrGang[now] ? g_GangName[g_TerrGang[now]] : "?");
+			else format(msg, sizeof msg, "Hors territoire de gang");
+			Cw_Notify(p, "info", "Zone", msg, 3000);
+		}
+	}
+	return 1;
+}
+
+stock Terr_Command(playerid, const cmdtext[])
+{
+	if (strcmp(cmdtext, "/terr", true, 5) || (cmdtext[5] != 0 && cmdtext[5] != ' ')) return 0;
+	if (Admin_Level(playerid) < 3) return 0;
+	new m[144], w1[16], w2[16], i = 5;
+	while (cmdtext[i] == ' ') i++;
+	new k = 0; while (cmdtext[i] > ' ' && k < 15) w1[k++] = cmdtext[i++]; w1[k] = 0;
+	while (cmdtext[i] == ' ') i++;
+	k = 0; while (cmdtext[i] > ' ' && k < 15) w2[k++] = cmdtext[i++]; w2[k] = 0;
+	if (!strcmp(w1, "liste", true) || !w1[0])
+	{
+		SendClientMessage(playerid, 0xFFD54FFF, "Territoires : /terr <gang 1-4> a (coin 1), puis /terr <gang 1-4> b (coin 2) | /terr suppr <id> | /terr liste");
+		for (new t = 0; t < g_TerrCount; t++)
+		{
+			format(m, sizeof m, "#%d  %s  (%.0f,%.0f) -> (%.0f,%.0f)", g_TerrId[t], g_GangName[g_TerrGang[t]], g_TerrR[t][0], g_TerrR[t][1], g_TerrR[t][2], g_TerrR[t][3]);
+			SendClientMessage(playerid, 0xFFFFFFFF, m);
+		}
+		return 1;
+	}
+	if (!strcmp(w1, "suppr", true))
+	{
+		format(m, sizeof m, "DELETE FROM terr WHERE id = %d", strval(w2));
+		C46_Exec(m); Terr_Load();
+		SendClientMessage(playerid, 0x3DDC97FF, "Zone supprimee.");
+		return 1;
+	}
+	new g = strval(w1);
+	if (g < 1 || g > GANG_COUNT) { SendClientMessage(playerid, 0xFF4D4DFF, "Gang 1 a 4 : 1 Cold Blooded, 2 Jungle Boys, 3 Silent Killers, 4 Royal Vipers."); return 1; }
+	new Float:x, Float:y, Float:z;
+	GetPlayerPos(playerid, x, y, z);
+	if (!strcmp(w2, "a", true))
+	{
+		g_TerrCx[playerid] = x; g_TerrCy[playerid] = y; g_TerrCg[playerid] = g;
+		format(m, sizeof m, "Coin 1 pris (%.0f, %.0f). Va au coin oppose et tape /terr %d b", x, y, g);
+		SendClientMessage(playerid, 0x3DDC97FF, m);
+		return 1;
+	}
+	if (!strcmp(w2, "b", true))
+	{
+		if (g_TerrCg[playerid] != g) { SendClientMessage(playerid, 0xFF4D4DFF, "Fais d'abord /terr <gang> a au premier coin."); return 1; }
+		new Float:x1 = g_TerrCx[playerid] < x ? g_TerrCx[playerid] : x, Float:x2 = g_TerrCx[playerid] < x ? x : g_TerrCx[playerid];
+		new Float:y1 = g_TerrCy[playerid] < y ? g_TerrCy[playerid] : y, Float:y2 = g_TerrCy[playerid] < y ? y : g_TerrCy[playerid];
+		if (x2 - x1 < 20.0 || y2 - y1 < 20.0) { SendClientMessage(playerid, 0xFF4D4DFF, "Zone trop petite (20 m minimum)."); return 1; }
+		if (g_TerrCount >= TERR_MAX) { SendClientMessage(playerid, 0xFF4D4DFF, "Maximum de zones atteint."); return 1; }
+		format(m, sizeof m, "INSERT INTO terr (gang, x1, y1, x2, y2) VALUES (%d, %f, %f, %f, %f)", g, x1, y1, x2, y2);
+		C46_Exec(m); Terr_Load();
+		g_TerrCg[playerid] = 0;
+		format(m, sizeof m, "Zone ajoutee pour les %s.", g_GangName[g]);
+		SendClientMessage(playerid, 0x3DDC97FF, m);
+		return 1;
+	}
+	SendClientMessage(playerid, 0xFF4D4DFF, "Usage : /terr <gang 1-4> a  puis  /terr <gang 1-4> b");
+	return 1;
+}
+
 stock Cw46_OnInit()
 {
 	g_C46DB = db_open(C46_DB);
@@ -100,12 +226,14 @@ stock Cw46_OnInit()
 	g_C46Day = Gs_Day();
 	g_C46Income = gettime();
 	SetTimer("C46_Tick", 1000, true);
+	Terr_Load();   // [v23al]
 	print("[v46] stats de groupe, identifiants du jour, tutoriel : OK");
 	return 1;
 }
 
 stock Cw46_OnConnect(playerid)
 {
+	g_TerrIn[playerid] = -2; g_TerrCg[playerid] = 0; Terr_Show(playerid);   // [v23al]
 	g_GsMin[playerid] = 0;
 	g_DtTag[playerid] = 0;
 	g_DtNames[playerid] = 0;
@@ -822,6 +950,7 @@ public C46_Tick()
 		if (g_C46Sec % 60 == 0) g_GsMin[p]++;
 		if (g_TtRing[p] || g_TtNext[p] || g_TtStep[p] >= 0) Tt_Second(p);
 	}
+	if (g_C46Sec % 2 == 0) Terr_Tick();   // [v23al]
 	if (g_DtDirty && g_C46Sec % 2 == 0) { g_DtDirty = 0; Dt_Broadcast(); }
 	if (g_C46Sec % 600 == 0) Gs_FlushAll();
 	if (g_C46Sec % 60 == 30)
@@ -848,6 +977,7 @@ stock Cw46_PageAction(playerid, const page[], const act[], const args[])
 
 stock Cw46_OnCommand(playerid, const cmdtext[])
 {
+	if (Terr_Command(playerid, cmdtext)) return 1;   // [v23al]
 	new idx;
 	if (Fx_IsCmd(cmdtext, "/groupe", idx) || Fx_IsCmd(cmdtext, "/messtats", idx)) return Grp_Open(playerid), 1;
 	if (!strcmp(cmdtext, "/tuto ", true, 6))

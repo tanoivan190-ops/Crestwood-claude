@@ -497,6 +497,9 @@ stock Cw_SpawnUnfreezeStart(playerid)
 {
 	SetTimerEx("Cw_SpawnUnfreeze", 2800, false, "i", playerid);
 	SetTimerEx("Cw_SpawnUnfreeze", 6500, false, "i", playerid);
+	SetTimerEx("Cw_SpawnUnfreeze", 12000, false, "i", playerid);   // [v23ad] le client peut recreer le personnage plus tard sur un telephone lent
+	SetTimerEx("Cw_SpawnUnfreeze", 20000, false, "i", playerid);
+	SetTimerEx("Cw_SpawnUnfreeze", 32000, false, "i", playerid);
 	return 1;
 }
 

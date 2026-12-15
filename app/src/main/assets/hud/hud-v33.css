@@ -1,11 +1,11 @@
 /* ---- v33 : comme la reference : changeur d'arme + micro visibles a droite, boutons d'action plus petits ---- */
 .hud-root{ --tc-s: clamp(32px, 8.8vh, 56px) !important; --tc-size: clamp(38px, 10.5vh, 66px) !important; }
 
-/* changeur d'arme : petite pastille a droite, sous l'argent */
+/* [v23ad] changeur d arme : pastille a droite, entre l argent et le klaxon */
 .hud-root .hud-info-panel .weapon-panel,
 .hud-root .weapon-panel{
   display:grid !important; position:fixed !important;
-  right:max(14px, env(safe-area-inset-right)) !important; left:auto !important; top:34vh !important; bottom:auto !important;
+  right:max(14px, env(safe-area-inset-right)) !important; left:auto !important; top:31.4vh !important; bottom:auto !important;
   width:auto !important; height:34px !important; margin:0 !important; transform:none !important;
   grid-template-columns:20px 58px 20px !important; column-gap:6px !important; align-items:center !important;
   z-index:7 !important; pointer-events:auto !important;

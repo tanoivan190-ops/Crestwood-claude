@@ -7002,8 +7002,8 @@ new g_ShopItems[][E_SHOPITEM] =
 	{"hamburger",        30},         // [v19] calme la faim (module VIE)
 	{"vody",             40},
 	{"apple_watch",     450},
-	{"iphone_orange",  1100},
-	{"iphone_noir",    1200},
+	{"iphone_orange",  500000000},
+	{"iphone_noir",    300000000},
 	{"carte_sim",       500},         // puce : donne un numero de telephone
 	{"gilet_tactique", 2500},
 	{"tablette_job",   2500}          // [v18] tablette job (emplois, missions, quetes)
@@ -16400,7 +16400,7 @@ stock MapObj_OnInit()
 	// LSPD (Unity Station) retire le 31/10 (modele APK 1862 : plantages)
 	// [v19] l'emplacement est libre : la "Station-service" (objets SA d'origine) est REACTIVEE
 	MapReg_Begin("Station-service");            MapImp_StationService(); MapReg_End();
-	MapReg_Begin("Boutique modele");            MapImp_ShopModele();     MapReg_End();   // [v23o]
+	// [v23ad] boutique modele (ciel) retiree : les boutiques reprennent les interieurs GTA d'origine
 	MapReg_Begin("Parc");                       MapImp_Parc();           MapReg_End();
 	MapReg_Begin("Banque LS");                  MapImp_BanqueLS();       MapReg_End();
 	MapReg_Begin("Place du spawn");             MapImp_SpawnPlace();     MapReg_End();
@@ -16471,16 +16471,16 @@ stock MapObj_AppendBlips(json[], size, &n)
 enum E_INTPRE { ipName[32], ipCat[14], ipInt, Float:ipX, Float:ipY, Float:ipZ, Float:ipEX, Float:ipEY, Float:ipEZ, ipBlip }
 new const g_IntPre[][E_INTPRE] =
 {
-	{"Binco",                    "Vetements",  0,  1925.0000, -1780.0000,  512.8000, 2244.47, -1665.36,  14.4839, 120},
-	{"Victim",                   "Vetements",  0,  1925.0000, -1780.0000,  512.8000,  461.158, -1499.98,  30.1742, 120},
-	{"Zip",                      "Vetements",  0,  1925.0000, -1780.0000,  512.8000, 1456.77,  -1138.02,  23.2872, 120},
-	{"Sub Urban",                "Vetements",  0,  1925.0000, -1780.0000,  512.8000, 2112.73,  -1211.70,  22.9614, 120},
-	{"Pro-Laps",                 "Vetements",  0,  1925.0000, -1780.0000,  512.8000,  499.637, -1360.40,  15.4261, 120},
-	{"Didier Sachs",             "Vetements",  0,  1925.0000, -1780.0000,  512.8000,  453.868, -1478.07,  29.9609, 120},
-	{"Superette Downtown",       "Boutique",  0,  1925.0000, -1780.0000,  512.8000, 1352.31,  -1758.30,  12.5149, 176},
-	{"Superette Unity",          "Boutique",  0,  1925.0000, -1780.0000,  512.8000, 1833.54,  -1843.38,  12.5595, 176},
-	{"Superette Mulholland E",   "Boutique",  0,  1925.0000, -1780.0000,  512.8000, 1315.49,   -897.843, 38.571,  176},
-	{"Superette Mulholland O",   "Boutique",  0,  1925.0000, -1780.0000,  512.8000, 1000.33,   -919.924, 41.2368, 176},
+	{"Binco",                    "Vetements",  15,  207.5430, -109.0040, 1005.1330, 2244.47, -1665.36,  14.4839, 120},
+	{"Victim",                   "Vetements",   5,  221.3310,   -6.6169, 1002.0078,  461.158, -1499.98,  30.1742, 120},
+	{"Zip",                      "Vetements",  18,  161.4620,  -91.3940, 1001.8050, 1456.77,  -1138.02,  23.2872, 120},
+	{"Sub Urban",                "Vetements",   1,  203.8173,  -46.5385, 1001.8050, 2112.73,  -1211.70,  22.9614, 120},
+	{"Pro-Laps",                 "Vetements",   3,  207.3560, -138.0029, 1003.3130,  499.637, -1360.40,  15.4261, 120},
+	{"Didier Sachs",             "Vetements",  14,  204.1789, -165.8740, 1000.5230,  453.868, -1478.07,  29.9609, 120},
+	{"Superette Downtown",       "Boutique",    4,  -27.3769,  -27.6416, 1003.5570, 1352.31,  -1758.30,  12.5149, 176},
+	{"Superette Unity",          "Boutique",   10,    6.0780,  -28.6330, 1003.5490, 1833.54,  -1843.38,  12.5595, 176},
+	{"Superette Mulholland E",   "Boutique",    6,  -26.7180,  -55.9860, 1003.5470, 1315.49,   -897.843, 38.571,  176},
+	{"Superette Mulholland O",   "Boutique",   16,  -25.3730, -139.6540, 1003.5470, 1000.33,   -919.924, 41.2368, 176},
 	{"Ammu-Nation Market",       "Armes",       1,  289.7870,  -35.7190, 1003.5160, 1368.35,  -1279.06,  12.55,   148},
 	{"Ammu-Nation Willowfield",  "Armes",       6,  297.4460, -109.9680, 1001.5160, 2400.50,  -1981.48,  12.5604, 148},
 	{"Burger Shot Marina",       "Restaurant", 10,  366.4220,  -73.4700, 1001.5080,  811.982, -1616.02,  12.618,  176},

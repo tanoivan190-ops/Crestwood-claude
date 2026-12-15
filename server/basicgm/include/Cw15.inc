@@ -658,6 +658,10 @@ stock Auc_JsonFields(playerid, i, out[], size)
 stock Cw_OnDeath(playerid, killerid)
 {
 	#pragma unused killerid
+	// [v23ad] plus de coma sur place : quand on est tue, on reapparait directement devant l'hopital All Saints (Cw_SetHospSpawn / Cw_PlaceSpawn)
+	g_CwInjured[playerid] = 0;
+	g_CwInjNoComa[playerid] = 0;
+	if (1) return 1;
 	if (g_CwInjured[playerid] == 2 || g_CwInjNoComa[playerid])
 	{
 		// mort pendant qu'il etait deja inconscient : spawn normal (hopital)

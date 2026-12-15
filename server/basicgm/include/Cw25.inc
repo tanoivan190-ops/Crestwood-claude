@@ -490,6 +490,14 @@ public Cw_SpawnUnfreeze2(playerid)
 {
 	if (!IsPlayerConnected(playerid)) return 0;
 	TogglePlayerControllable(playerid, 1);
+	// [v23ah] petit pas de 1 cm en avant : force le telephone a reprendre la main (a pied seulement)
+	if (GetPlayerState(playerid) == PLAYER_STATE_ONFOOT)
+	{
+		new Float:nx, Float:ny, Float:nz, Float:na;
+		GetPlayerPos(playerid, nx, ny, nz);
+		GetPlayerFacingAngle(playerid, na);
+		SetPlayerPos(playerid, nx - 0.01 * floatsin(na, degrees), ny + 0.01 * floatcos(na, degrees), nz);
+	}
 	return 1;
 }
 

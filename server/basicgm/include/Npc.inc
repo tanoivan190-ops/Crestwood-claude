@@ -41,7 +41,8 @@
 #define NPC_ROLE_GOV          7           // etat civil : carte d'identite (formulaire + signature)
 #define NPC_ROLE_JOB          8           // [v23] employeur : contrat de travail du metier le plus proche
 #define NPC_ROLE_IVAN         9           // [v23b] Ivan : donne les missions d'arrivee
-#define NPC_ROLE_COUNT        10
+#define NPC_ROLE_PARKING      10          // [v23al] parking : sortir sa voiture / louer
+#define NPC_ROLE_COUNT        11
 #define NPC_DIALOG_IDFORM     9880        // "@idform" -> panneau natif (formulaire + signature)
 #define NPC_ID_FEE            500         // renouvellement (la 1re carte est gratuite)
 #define NPC_ID_YEARS          10
@@ -67,8 +68,8 @@
 #define Q_SCOOTER_REWARD      5000
 #define Q_TICK_MS             500
 
-new const g_NpcRoleName[NPC_ROLE_COUNT][16] = { "Ambiance", "Vendeur", "Banquier", "Guide", "Instructeur", "Coursier", "Securite", "Etat civil", "Employeur", "Missions" };
-new const g_NpcRoleKey[NPC_ROLE_COUNT][12] = { "ambiance", "vendeur", "banquier", "guide", "instructeur", "coursier", "securite", "etatcivil", "employeur", "missions" };
+new const g_NpcRoleName[NPC_ROLE_COUNT][16] = { "Ambiance", "Vendeur", "Banquier", "Guide", "Instructeur", "Coursier", "Securite", "Etat civil", "Employeur", "Missions", "Parking" };
+new const g_NpcRoleKey[NPC_ROLE_COUNT][12] = { "ambiance", "vendeur", "banquier", "guide", "instructeur", "coursier", "securite", "etatcivil", "employeur", "missions", "parking" };
 new const g_NpcAnimName[NPC_ANIM_COUNT][20] = { "Aucune", "Bras croises", "Fume", "Appuye au mur", "Au telephone", "Discute", "Comptoir", "Assis", "Danse", "Garde", "Mecano", "Pense" };
 new const g_NpcAnimLib[NPC_ANIM_COUNT][16] = { "", "COP_AMBIENT", "SMOKING", "GANGS", "PED", "GANGS", "INT_SHOP", "PED", "DANCING", "COP_AMBIENT", "CAR", "COP_AMBIENT" };
 new const g_NpcAnimId[NPC_ANIM_COUNT][24] = { "", "Coplook_loop", "M_smklean_loop", "leanIDLE", "phone_talk", "prtial_gngtlkA", "shop_loop", "SEAT_idle", "dnce_M_a", "Coplook_nod", "Fixn_Car_Loop", "Coplook_think" };
@@ -627,6 +628,7 @@ stock Npc_Line(i, out[], size)
 		case NPC_ROLE_GUIDE: format(out, size, "Tu debarques a Crestwood ? Je te prete un scooter et je te fais visiter.");
 		case NPC_ROLE_PILOT: format(out, size, "Ecole de pilotage de Crestwood. Tu veux tes ailes ? Theorie puis vol d'examen.");
 		case NPC_ROLE_COURIER: format(out, size, "J'ai des colis urgents a livrer. Rapide et propre = gros pourboire.");
+		case NPC_ROLE_PARKING: format(out, size, "Bienvenue au parking. Tu veux sortir ta voiture ou en louer une ?");
 		case NPC_ROLE_GUARD: format(out, size, "Circule. Ici, on garde les armes rangees.");
 		case NPC_ROLE_JOB: format(out, size, "Tu cherches du travail ? Signe ton contrat, je te donne les cles du vehicule de service.");
 		case NPC_ROLE_IVAN: format(out, size, "Salut ! Je m'appelle Ivan. Je te guide pour tes debuts a Crestwood.");
@@ -721,6 +723,11 @@ stock Npc_Talk(playerid)
 			strcat(list, "Passer le permis de conduire {3B82FF}(300 $)\n", sizeof list); g_NpcTalkOpt[playerid][n++] = 10;   // [v30]
 		}
 		case NPC_ROLE_JOB: strcat(list, "Voir le contrat de travail\n", sizeof list), g_NpcTalkOpt[playerid][n++] = 11;
+		case NPC_ROLE_PARKING:
+		{
+			strcat(list, "Sortir ma voiture\nLouer un vehicule\n", sizeof list);
+			g_NpcTalkOpt[playerid][n++] = 13; g_NpcTalkOpt[playerid][n++] = 14;
+		}
 		case NPC_ROLE_IVAN: strcat(list, "Mes missions\n", sizeof list), g_NpcTalkOpt[playerid][n++] = 12;
 		case NPC_ROLE_COURIER:
 		{
@@ -1383,6 +1390,12 @@ stock Npc_OnDialog(playerid, dialogid, response, listitem)
 			case 10: Mis_StartLicenseQuiz(playerid);   // [v30]
 			case 11: Job_OpenContractNear(playerid);    // [v23] employeur
 			case 12: Mis_IvanTalk(playerid);            // [v23b] Ivan : missions
+			case 13: Garage_Open(playerid);             // [v23al] parking : sortir sa voiture
+			case 14:                                    // [v23al] parking : louer (moto, velo, Intruder)
+			{
+				if (Svc_NearRent(playerid) == -1) SendClientMessage(playerid, NPC_COL_ERR, "Parking : approche-toi du comptoir pour louer.");
+				else Svc_InteractDo(playerid);
+			}
 		}
 		return 1;
 	}
@@ -1503,6 +1516,17 @@ stock Npc_OnCommand(playerid, const cmdtext[])
 		if (g_Q[playerid] == Q_NONE) return Npc_Msg(playerid, NPC_COL_ERR, "Aucune quete en cours."), 1;
 		Q_End(playerid, "Quete abandonnee.", 0);
 		g_QStreak[playerid] = 0;
+		return 1;
+	}
+	// [v23al] /p : pose un parking ici (point de location + PNJ skin 17 : sortir sa voiture / louer)
+	if (!strcmp(cmdtext, "/p", true) && cmdtext[2] == 0)
+	{
+		if (Admin_Level(playerid) < 4) return 0;
+		Pts_Action(playerid, "ptnew 4 0");
+		new pm[48], pmsg[144], pok;
+		format(pm, sizeof pm, "parking 17 Parking");
+		Npc_AdminAction(playerid, "npcadd", "", pm, pmsg, sizeof pmsg, pok);
+		Npc_Msg(playerid, pok ? NPC_COL_OK : NPC_COL_ERR, pmsg);
 		return 1;
 	}
 	if (strcmp(cmdtext, "/pnj", true, 4)) return 0;

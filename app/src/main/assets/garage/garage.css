@@ -125,3 +125,7 @@ svg{display:block}
 .gx-mcard input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,255,.22)}
 .gx-mfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 @media (prefers-reduced-motion:reduce){.gx,.gx-toast,.gx-mcard{animation:none}}
+
+/* [v23al] image reelle du vehicule */
+.gx-car img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.gx-car img[hidden] { display: none; }

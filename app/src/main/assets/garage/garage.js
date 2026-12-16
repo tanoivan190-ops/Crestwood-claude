@@ -63,8 +63,10 @@
     $("vState").className = "gx-state" + (imp ? " imp" : out ? " out" : "");
     $("vName").textContent = v.k ? `${v.k} · ${v.n}` : v.n;
     $("vPlate").textContent = v.pl || "CW";
-    $("car").querySelector(".c1").style.background = col(v.c1);
-    $("car").querySelector(".c2").style.background = col(v.c2);
+    // [v23al] vraie image du vehicule : cars/<modele>.png (sinon on n'affiche que le nom, plus de dessin approximatif)
+    const ci = $("carImg"); ci.hidden = true; ci.onload = () => { ci.hidden = false; }; ci.onerror = () => { ci.hidden = true; };
+    ci.src = "cars/" + (Number(v.m) || 0) + ".png";
+    $("car").classList.toggle("has-img", false);
     $("btnFav").classList.toggle("on", !!Number(v.f));
     gauge("gHp", v.hp, v.hp < 35 ? "var(--bad)" : v.hp < 70 ? "var(--warn)" : "var(--ok)");
     gauge("gFu", v.fu, v.fu < 20 ? "var(--bad)" : "var(--blue)");

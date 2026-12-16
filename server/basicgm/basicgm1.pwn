@@ -16493,6 +16493,7 @@ new const g_IntPre[][E_INTPRE] =
 	{"Cluckin Bell Willowfield", "Restaurant",  9,  365.6700,  -11.6100, 1002.0000, 2397.83,  -1898.65,  12.7131, 176},
 	{"Pizza Idlewood",           "Restaurant",  5,  377.7758, -126.2766, 1001.4920, 2105.32,  -1806.49,  12.6941, 139},
 	{"Salle de sport Ganton",    "Sport",       5,  768.0793,    5.8606, 1000.7160, 2229.63,  -1721.63,  12.6529, 154},
+	{"Hopital All Saints",       "Soins",      10,  372.8560,  198.7730, 1048.9400, 1172.03,  -1323.09,  14.4562, 22},   // [v23am] mod "Hospital Interior" : interieur GTA d'origine (int 10)
 	{"Barbier Idlewood",         "Soins",       2,  411.6259,  -21.4332, 1001.8046, 2070.86,  -1793.84,  12.661,  155},
 	{"Tatouage Willowfield",     "Soins",      16, -204.5580,  -25.6970, 1002.2730, 1975.79,  -2036.65,  12.5753, 0},
 	{"Tatouage Idlewood",        "Soins",      16, -204.5580,  -25.6970, 1002.2730, 2068.71,  -1779.84,  12.5103, 0},

@@ -18,7 +18,7 @@ pas comme une photo plaquee : une vraie photo sera etiree sur le modele.
 """
 import argparse, json, re, sys
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parents[1]
 CATS = {'haut': ['southTop'], 'bas': ['southBottom'], 'chaussures': ['southShoes'], 'sacs': ['southBackpack'],
@@ -70,7 +70,11 @@ def main():
         while any(it['name'] == 'cw_%s_%s_%d' % (a.cat, a.corps, n) for it in g['items'] + new):
             n += 1
         name = 'cw_%s_%s_%d' % (a.cat, a.corps, n)
-        Image.open(p).convert('RGBA').resize((512, 512), Image.LANCZOS).save(out_dir / (name + '.png'))
+        im = Image.open(p).convert('RGB')
+        bg = Image.new('RGB', im.size, (255, 255, 255))   # coupe les bords blancs autour de la photo
+        box = ImageChops.difference(im, bg).convert('L').point(lambda v: 255 if v > 20 else 0).getbbox()
+        if box: im = im.crop(box)
+        im.convert('RGBA').resize((512, 512), Image.LANCZOS).save(out_dir / (name + '.png'))
         new.append({'name': name, 'material': tpl['material'], 'texture': '%d/custom/%s.png' % (model, name),
                     'apply': tpl['apply'], 'remove': tpl['remove']})
         print('Ajoute : %s (numero %d dans %s)' % (name, len(g['items']) + len(new), g['label']))

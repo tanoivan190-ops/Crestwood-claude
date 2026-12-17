@@ -144,6 +144,9 @@ inline const Item items0[] = {
     {"regatta_8","fantasy_m_torso1","7/tshirts/1/8.png","body_armleft,body_armright,body_shoulderleft,body_shoulderright,body_torso2,body_torso3,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,fantasy_tatto_arm_l,fantasy_tatto_arm_r","body_torso1,fantasy_tatto_torso_front,fantasy_tatto_torso_back"},
     {"regatta_14","fantasy_m_torso1","7/tshirts/1/14.png","body_armleft,body_armright,body_shoulderleft,body_shoulderright,body_torso2,body_torso3,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,fantasy_tatto_arm_l,fantasy_tatto_arm_r","body_torso1,fantasy_tatto_torso_front,fantasy_tatto_torso_back"},
     {"lv_sweatshirt_2","fantasy_m_torso3","7/louisvuitton/tshirts/3_2.png","","body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"},
+    {"cw_haut_homme_1","fantasy_m_torso4","7/custom/cw_haut_homme_1.png","","body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"},
+    {"cw_haut_homme_2","fantasy_m_torso2","7/custom/cw_haut_homme_2.png","body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r","body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"},
+    {"cw_haut_homme_3","fantasy_m_torso2","7/custom/cw_haut_homme_3.png","body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r","body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"},
 };
 inline const Item items1[] = {
     {"shorts_40","fantasy_m_short2","7/pants/6/6.png","body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4","body_legleft1,body_legright1,fantasy_tatto_leg_l_1,fantasy_tatto_leg_r_1"},
@@ -340,6 +343,7 @@ inline const Item items1[] = {
     {"sweatpants_26","fantasy_m_pants2","7/pants/2/26.png","body_legleft5,body_legright5","body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legright1,body_legright2,body_legright3,body_legright4,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"},
     {"sweatpants_16","fantasy_m_pants2","7/pants/2/16.png","body_legleft5,body_legright5","body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legright1,body_legright2,body_legright3,body_legright4,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"},
     {"sweatpants_19","fantasy_m_pants2","7/pants/2/19.png","body_legleft5,body_legright5","body_legleft1,body_legleft2,body_legleft3,body_legleft4,body_legright1,body_legright2,body_legright3,body_legright4,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4"},
+    {"cw_bas_homme_1","fantasy_m_pants1","7/custom/cw_bas_homme_1.png","body_legleft4,body_legleft5,body_legright4,body_legright5,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_4","body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3"},
 };
 inline const Item items2[] = {
     {"boot_1","fantasy_m_boot4","7/boot/4/1.png","","body_feetleft,body_feetright,body_legleft5,body_legright5"},
@@ -1255,8 +1259,8 @@ inline const Item items13[] = {
     {"clock_9","fantasy_f_clock2","7/clock/2/5.png","",""},
 };
 inline const Group groups[] = {
-    {7,"southTop","Camisas","haut",items0,140},
-    {7,"southBottom","Calças","bas",items1,194},
+    {7,"southTop","Camisas","haut",items0,143},
+    {7,"southBottom","Calças","bas",items1,195},
     {7,"southShoes","Calçados","chaussures",items2,191},
     {7,"southBackpack","Mochilas","sacs",items3,73},
     {7,"southMask","Máscaras","tete",items4,37},

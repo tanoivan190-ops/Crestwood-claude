@@ -122,7 +122,7 @@ stock Svc_InteractKey(playerid)
 {
 	if (g_SvcOpen[playerid] || GetPlayerVirtualWorld(playerid) != 0) return 0;
 	if (Svc_NearPump(playerid) != -1) return 150;
-	if (Svc_NearRent(playerid) != -1) return 160;
+	// [v23an] plus de marqueur "Location" : on loue en parlant au PNJ parking
 	return 0;
 }
 

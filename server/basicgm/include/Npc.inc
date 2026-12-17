@@ -188,7 +188,7 @@ public Npc_PngAuto(playerid, n)
 		case 1: format(pm, sizeof pm, "vendeur 141 Vendeuse");
 		case 2: format(pm, sizeof pm, "employeur 17 Employeur");
 		case 3: format(pm, sizeof pm, "banquier 187 Banquier");
-		case 5: format(pm, sizeof pm, "ambiance 12 Location");
+		case 5: format(pm, sizeof pm, "parking 12 Location");
 		default: return 0;
 	}
 	Npc_AdminAction(playerid, "npcadd", "", pm, pmsg, sizeof pmsg, pok);
@@ -341,9 +341,11 @@ stock Npc_SeedRow(const name[], skin, role, anim, Float:x, Float:y, Float:z, Flo
 stock Npc_SeedDefault()
 {
 	if (g_NpcDB == DB:0) return 0;
+	// [v23an] les PNJ "Location" deviennent des PNJ parking (louer / sortir sa voiture)
+	if (Cw_OnceDB(g_NpcDB, "npc_rent_parking_v23an")) Npc_Exec("UPDATE npcs SET role = 10 WHERE name = 'Location'");
 	// [v23aj] une vendeuse de location (skin 12) a cote de chaque point de location, une seule fois
 	if (Cw_OnceDB(g_NpcDB, "npc_rent_v23aj"))
-		for (new k = 0; k < sizeof g_JobPool; k++) Npc_SeedRow("Location", 12, NPC_ROLE_AMBIANCE, 6, g_JobPool[k][0] + 2.0, g_JobPool[k][1] + 1.0, g_JobPool[k][2], 180.0);
+		for (new k = 0; k < sizeof g_JobPool; k++) Npc_SeedRow("Location", 12, NPC_ROLE_PARKING, 6, g_JobPool[k][0] + 2.0, g_JobPool[k][1] + 1.0, g_JobPool[k][2], 180.0);
 	// [v23ag] retire une seule fois les vendeurs poses automatiquement dehors (le staff pose les siens avec /pnj 1, /pnj 2)
 	if (Cw_OnceDB(g_NpcDB, "npc_purge_vendors_v23ag")) Npc_Exec("DELETE FROM npcs WHERE role = 1 AND name = 'Vendeur' AND interior = 0");
 	// [v23] doublons : deux PNJ du meme role a moins de 3 m l'un de l'autre -> on n'en garde qu'un
@@ -1394,7 +1396,7 @@ stock Npc_OnDialog(playerid, dialogid, response, listitem)
 			case 14:                                    // [v23al] parking : louer (moto, velo, Intruder)
 			{
 				if (Svc_NearRent(playerid) == -1) SendClientMessage(playerid, NPC_COL_ERR, "Parking : approche-toi du comptoir pour louer.");
-				else Svc_InteractDo(playerid);
+				else { g_SvcView[playerid] = 2; g_SvcOpen[playerid] = 1; Svc_Send(playerid, SVC_DIALOG_OPEN, 1, ""); }   // [v23an] page de location
 			}
 		}
 		return 1;

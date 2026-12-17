@@ -146,7 +146,7 @@ public class NativeClothesPanel extends FrameLayout {
     }
 
     private static final class Item {
-        String name, texture;
+        String name, texture, thumb;
     }
 
     private static final class Group {
@@ -769,7 +769,7 @@ public class NativeClothesPanel extends FrameLayout {
             num.setTextColor(selected ? CwUi.ACCENT : CwUi.TEXT);
             try {
                 Glide.with(c)
-                        .load("file:///android_asset/clothes/south/" + g.items.get(idx).texture)
+                        .load("file:///android_asset/clothes/south/" + (g.items.get(idx).thumb.isEmpty() ? g.items.get(idx).texture : g.items.get(idx).thumb))
                         .override(dp(96))
                         .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
                         .dontAnimate()
@@ -808,6 +808,7 @@ public class NativeClothesPanel extends FrameLayout {
                             Item it = new Item();
                             it.name = io.optString("name");
                             it.texture = io.optString("texture");
+                            it.thumb = io.optString("thumb", "");
                             g.items.add(it);
                         }
                     }

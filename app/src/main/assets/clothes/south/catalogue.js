@@ -990,49 +990,56 @@ window.SouthCatalogue = [
         "material": "fantasy_m_torso4",
         "texture": "7/custom/cw_haut_homme_1.png",
         "apply": "",
-        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "thumb": "7/custom/cw_haut_homme_1_thumb.jpg"
       },
       {
         "name": "cw_haut_homme_2",
         "material": "fantasy_m_torso2",
         "texture": "7/custom/cw_haut_homme_2.png",
         "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
-        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r",
+        "thumb": "7/custom/cw_haut_homme_2_thumb.jpg"
       },
       {
         "name": "cw_haut_homme_3",
         "material": "fantasy_m_torso2",
         "texture": "7/custom/cw_haut_homme_3.png",
         "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
-        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r",
+        "thumb": "7/custom/cw_haut_homme_3_thumb.jpg"
       },
       {
         "name": "cw_haut_homme_4",
         "material": "fantasy_m_torso4",
         "texture": "7/custom/cw_haut_homme_4.png",
         "apply": "",
-        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "thumb": "7/custom/cw_haut_homme_4_thumb.jpg"
       },
       {
         "name": "cw_haut_homme_5",
         "material": "fantasy_m_torso4",
         "texture": "7/custom/cw_haut_homme_5.png",
         "apply": "",
-        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "thumb": "7/custom/cw_haut_homme_5_thumb.jpg"
       },
       {
         "name": "cw_haut_homme_6",
         "material": "fantasy_m_torso4",
         "texture": "7/custom/cw_haut_homme_6.png",
         "apply": "",
-        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "thumb": "7/custom/cw_haut_homme_6_thumb.jpg"
       },
       {
         "name": "cw_haut_homme_7",
         "material": "fantasy_m_torso4",
         "texture": "7/custom/cw_haut_homme_7.png",
         "apply": "",
-        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "thumb": "7/custom/cw_haut_homme_7_thumb.jpg"
       }
     ]
   },
@@ -2405,7 +2412,8 @@ window.SouthCatalogue = [
         "material": "fantasy_m_pants1",
         "texture": "7/custom/cw_bas_homme_1.png",
         "apply": "body_legleft4,body_legleft5,body_legright4,body_legright5,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_4",
-        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3"
+        "remove": "body_legleft1,body_legleft2,body_legleft3,body_legright1,body_legright2,body_legright3,fantasy_tatto_leg_l_1,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_r_1,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3",
+        "thumb": "7/custom/cw_bas_homme_1_thumb.jpg"
       }
     ]
   },

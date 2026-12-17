@@ -11,7 +11,7 @@ Usage :
   --liste  affiche les modeles de forme disponibles pour cette categorie / ce corps
 
 Chaque image devient un NOUVEL habit, AJOUTE A LA FIN de la categorie (les numeros deja
-enregistres des joueurs ne bougent pas). La photo (vue de face) est placee sur le DEVANT de l'habit, le reste prend la couleur du tissu.
+enregistres des joueurs ne bougent pas). La photo (vue de face) est PROJETEE sur le devant du corps (carte UV du modele), le reste prend la couleur du tissu. La miniature du Studio reste la photo.
 Met a jour : catalogue.json, catalogue.js, SouthClothes.h (samp et samp32).
 ATTENTION : l'image est appliquee comme TEXTURE sur la forme de l'habit (comme un tissu / imprime),
 pas comme une photo plaquee : une vraie photo sera etiree sur le modele.
@@ -26,8 +26,82 @@ CATS = {'haut': ['southTop'], 'bas': ['southBottom'], 'chaussures': ['southShoes
 MODEL = {'homme': 7, 'femme': 9}
 
 
-# Zone "devant" de chaque forme dans la texture (fractions x0,y0,x1,y1), relevee sur le maillage du corps (male.dff).
-FRONT = {'fantasy_m_torso4': (0.31, 0.42, 0.72, 0.99), 'fantasy_m_torso2': (0.01, 0.37, 0.46, 0.99)}
+import math, struct
+import numpy as np
+
+_MESH = {}
+TORSO_HALF = 0.20   # au-dela (en metres) = manches
+
+
+def load_mesh(dff):
+    """Lit le corps (DFF RenderWare) : sommets, UV, triangles par materiau."""
+    if dff in _MESH: return _MESH[dff]
+    d = Path(dff).read_bytes()
+
+    def ch(a, b):
+        p = a
+        while p + 12 <= b:
+            t, sz, _v = struct.unpack_from('<III', d, p)
+            yield t, p + 12, p + 12 + sz
+            p += 12 + sz
+
+    def find(a, b):
+        for t, x, y in ch(a, b):
+            if t == 0x0F: return x, y
+            if t in (0x10, 0x1A):
+                r = find(x, y)
+                if r: return r
+    ga, gb = find(0, len(d))
+    _, sa, _sb = next(ch(ga, gb))
+    flags, ntri, nvert, _nm = struct.unpack_from('<IIII', d, sa)
+    p = sa + 16
+    if flags & 0x08: p += 4 * nvert
+    nt = (flags >> 16) & 0xff or 1
+    uv = np.array(struct.unpack_from('<%df' % (2 * nvert), d, p)).reshape(-1, 2)
+    p += 8 * nvert * nt + 8 * ntri + 16
+    p += 8
+    verts = np.array(struct.unpack_from('<%df' % (3 * nvert), d, p)).reshape(-1, 3)
+    names = []
+    def mats(x, y):
+        for t, x2, y2 in ch(x, y):
+            if t == 0x07:
+                for t3, x3, y3 in ch(x2, y2):
+                    if t3 == 0x06:
+                        for t4, x4, y4 in ch(x3, y3):
+                            if t4 == 0x02: names.append(d[x4:y4].split(b'\0')[0].decode('latin1')); break
+    for t, x, y in ch(ga, gb):
+        if t == 0x08: mats(x, y)
+    meshes = {}
+    for t, x, y in ch(ga, gb):
+        if t == 0x03:
+            for t2, x2, y2 in ch(x, y):
+                if t2 == 0x50E:
+                    fl, nm, _tot = struct.unpack_from('<III', d, x2); q = x2 + 12
+                    for _ in range(nm):
+                        n, mi = struct.unpack_from('<II', d, q); q += 8
+                        meshes.setdefault(mi, []).append((fl, struct.unpack_from('<%dI' % n, d, q))); q += 4 * n
+    _MESH[dff] = (verts, uv, names, meshes)
+    return _MESH[dff]
+
+
+def front_tris(dff, material):
+    """Triangles du materiau tournes vers l'avant du personnage (avec leurs sommets)."""
+    verts, uv, names, meshes = load_mesh(dff)
+    mi = names.index(material)
+    out = []
+    for fl, idx in meshes.get(mi, []):
+        for i in range(len(idx) - 2):
+            t = idx[i:i + 3]
+            if len(set(t)) < 3: continue
+            P = verts[list(t)]
+            n = np.cross(P[1] - P[0], P[2] - P[0])
+            l = np.linalg.norm(n)
+            if l < 1e-9: continue
+            n /= l
+            c = P.mean(axis=0)
+            if n[0] * c[0] + n[1] * c[1] < 0: n = -n      # normale vers l'exterieur du corps
+            if n[1] < -0.45: out.append(t)                  # l'avant du personnage regarde vers -Y
+    return out
 
 
 def dominant(im):
@@ -38,23 +112,54 @@ def dominant(im):
     return tuple(sorted(p[k] for p in px)[len(px) // 2] for k in range(3))
 
 
-def make_texture(im, material):
-    """Photo (vue de face) -> texture 512x512 posee au bon endroit du corps :
-    le devant de la photo sur le devant de l'habit, couleur du tissu partout ailleurs (dos, cotes, manches)."""
+def make_texture(im, dff, material, size=512):
+    """Photo (vue de face) -> texture : la photo est PROJETEE sur le devant du corps (carte UV du modele),
+    le reste (dos, cotes) prend la couleur du tissu."""
+    w0, h0 = im.size                      # efface l'icone d'appareil photo des captures (en bas a gauche)
+    bw = int(w0 * .13)
+    im.paste(im.crop((int(w0 * .04) + bw, int(h0 * .82), int(w0 * .04) + 2 * bw, int(h0 * .98))), (int(w0 * .04), int(h0 * .82)))
     bg = Image.new('RGB', im.size, (255, 255, 255))
     box = ImageChops.difference(im, bg).convert('L').point(lambda v: 255 if v > 20 else 0).getbbox()
     if box: im = im.crop(box)
     col = dominant(im)
-    tex = Image.new('RGB', (512, 512), col)
-    f = FRONT.get(material)
-    if f:
-        w, h = im.size
-        body = im.crop((int(w * .24), int(h * .10), int(w * .76), h))
-        x0, y0, x1, y1 = [int(v * 512) for v in f]
-        body = Image.eval(body, lambda v: v)  # copie
-        body = Image.composite(Image.new('RGB', body.size, col), body, body.convert('L').point(lambda v: 255 if v > 243 else 0))   # fond blanc -> couleur du tissu
-        tex.paste(body.resize((x1 - x0, y1 - y0), Image.LANCZOS), (x0, y0))
-    return tex.convert('RGBA')
+    if 'pants' in material or 'short' in material:      # bas : tissu uni (la carte du pantalon est trop decoupee)
+        return Image.new('RGBA', (size, size), col + (255,))
+    tex = np.zeros((size, size, 3), np.uint8); tex[:] = col
+    verts, uv, names, meshes = load_mesh(dff)
+    tris = front_tris(dff, material)
+    if not tris: return Image.fromarray(tex).convert('RGBA')
+    ids = sorted({v for t in tris for v in t})
+    X = verts[ids, 0]; Z = verts[ids, 2]
+    x0, x1, z0, z1 = X.min(), X.max(), Z.min(), Z.max()
+    ph = np.asarray(im.convert('RGB')); H, W = ph.shape[:2]
+    def photo_at(v):
+        px = (verts[v, 0] - x0) / (x1 - x0) * (W - 1)
+        py = (z1 - verts[v, 2]) / (z1 - z0) * (H - 1)
+        return px, py
+    for t in tris:
+        if abs(verts[list(t), 0].mean()) > TORSO_HALF: continue                 # manches : couleur du tissu
+        U = [((uv[v, 0] % 1.0) * size, (uv[v, 1] % 1.0) * size) for v in t]
+        if max(u[0] for u in U) - min(u[0] for u in U) > size * 0.3 or max(u[1] for u in U) - min(u[1] for u in U) > size * 0.3: continue   # triangle etire / a cheval sur deux tuiles
+        if 'torso' in material and sum(u[1] for u in U) / 3 < size * 0.36: continue    # ilots des manches / du col : couleur du tissu
+        S = [photo_at(v) for v in t]
+        minx = int(max(0, math.floor(min(u[0] for u in U)) - 1)); maxx = int(min(size - 1, math.ceil(max(u[0] for u in U)) + 1))
+        miny = int(max(0, math.floor(min(u[1] for u in U)) - 1)); maxy = int(min(size - 1, math.ceil(max(u[1] for u in U)) + 1))
+        (ax, ay), (bx, by), (cx, cy) = U
+        den = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+        if abs(den) < 1e-6: continue
+        gx, gy = np.meshgrid(np.arange(minx, maxx + 1) + 0.5, np.arange(miny, maxy + 1) + 0.5)
+        l1 = ((by - cy) * (gx - cx) + (cx - bx) * (gy - cy)) / den
+        l2 = ((cy - ay) * (gx - cx) + (ax - cx) * (gy - cy)) / den
+        l3 = 1 - l1 - l2
+        m = (l1 >= -0.06) & (l2 >= -0.06) & (l3 >= -0.06)
+        if not m.any(): continue
+        sx = np.clip(l1 * S[0][0] + l2 * S[1][0] + l3 * S[2][0], 0, W - 1).astype(int)
+        sy = np.clip(l1 * S[0][1] + l2 * S[1][1] + l3 * S[2][1], 0, H - 1).astype(int)
+        sub = tex[miny:maxy + 1, minx:maxx + 1]
+        pix = ph[sy, sx]
+        white = pix.min(axis=2) > 243          # fond blanc de la photo -> couleur du tissu
+        sub[m & ~white] = pix[m & ~white]
+    return Image.fromarray(tex).convert('RGBA')
 
 
 def q(s):
@@ -101,9 +206,12 @@ def main():
         while any(it['name'] == 'cw_%s_%s_%d' % (a.cat, a.corps, n) for it in g['items'] + new):
             n += 1
         name = 'cw_%s_%s_%d' % (a.cat, a.corps, n)
-        make_texture(Image.open(p).convert('RGB'), tpl['material']).save(out_dir / (name + '.png'))
+        dff = root / 'app/src/main/assets/clothes/south' / ('maleskin/male.dff' if model == 7 else 'femaleskin/female.dff')
+        img = Image.open(p).convert('RGB')
+        make_texture(img, dff, tpl['material']).save(out_dir / (name + '.png'))
+        th = img.copy(); th.thumbnail((256, 256)); th.save(out_dir / (name + '_thumb.jpg'), quality=88)
         new.append({'name': name, 'material': tpl['material'], 'texture': '%d/custom/%s.png' % (model, name),
-                    'apply': tpl['apply'], 'remove': tpl['remove']})
+                    'apply': tpl['apply'], 'remove': tpl['remove'], 'thumb': '%d/custom/%s_thumb.jpg' % (model, name)})
         print('Ajoute : %s (numero %d dans %s)' % (name, len(g['items']) + len(new), g['label']))
     g['items'].extend(new)
     text = json.dumps(cat, indent=2, ensure_ascii=False)

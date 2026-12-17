@@ -56,7 +56,7 @@
       gs.forEach(function (g) { var o = document.createElement('option'); o.value = g.key; o.textContent = g.label; sel.appendChild(o); }); sel.value = subKey;
       gs.forEach(function (g) { if (subKey && g.key !== subKey) return; var f = field(g.key); g.items.forEach(function (item,index) {
         var b = document.createElement('button'); b.className = 'item' + (f.val === index+1 ? ' selected' : ''); b.setAttribute('aria-pressed',String(f.val === index+1));
-        var img = document.createElement('img'); img.src = 'south/' + item.texture; img.loading = 'lazy'; img.alt = ''; b.appendChild(img);
+        var img = document.createElement('img'); img.src = 'south/' + (item.thumb || item.texture); img.loading = 'lazy'; img.alt = ''; b.appendChild(img);
         var number = document.createElement('small'); number.textContent = '#' + String(index+1).padStart(3,'0'); b.appendChild(number);
         var label = document.createElement('span'); label.textContent = pretty(item.name); b.appendChild(label); b.title = g.label + ' · ' + label.textContent;
         b.onclick = function () { focusedKey = g.key; setOption(g.key,index+1); }; $('items').appendChild(b);

@@ -1434,7 +1434,6 @@ stock Interact_Send(playerid, key)
 		case 160: format(json, sizeof json, "{\"show\":1,\"id\":\"rent\",\"label\":\"Location\"}");
 		case 170: format(json, sizeof json, "{\"show\":1,\"id\":\"talk\",\"label\":\"Parler\"}");
 		case 230: format(json, sizeof json, "{\"show\":1,\"id\":\"fish\",\"label\":\"Planter\"}");
-		case 231: format(json, sizeof json, "{\"show\":1,\"id\":\"fish\",\"label\":\"Ca pousse...\"}");
 		case 232: format(json, sizeof json, "{\"show\":1,\"id\":\"fish\",\"label\":\"Recolter\"}");
 		case 190: format(json, sizeof json, "{\"show\":1,\"id\":\"clothes\",\"label\":\"Vetements\"}");
 		case 200: format(json, sizeof json, "{\"show\":1,\"id\":\"bike\",\"label\":\"Location de velo\"}");

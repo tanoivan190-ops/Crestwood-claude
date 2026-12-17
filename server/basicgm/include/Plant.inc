@@ -9,6 +9,7 @@
 new DB:g_PlantDB;
 new g_PlUsed[PLANT_MAX], g_PlId[PLANT_MAX], g_PlObj[PLANT_MAX], g_PlStart[PLANT_MAX];
 new Float:g_PlPos[PLANT_MAX][3];
+new g_PlBusy[MAX_PLAYERS];
 
 stock Plant_OnInit()
 {
@@ -40,21 +41,62 @@ stock Plant_Near(playerid)
 	return -1;
 }
 
+// [v23ao] bouton d'interaction a l'ecran : 230 Planter / 231 Ca pousse / 232 Recolter
+stock Plant_InteractKey(playerid)
+{
+	if (g_PlBusy[playerid] || GetPlayerVirtualWorld(playerid) != 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return 0;
+	new i = Plant_Near(playerid);
+	if (i == -1) return 0;
+	if (!g_PlStart[i]) return 230;
+	if (gettime() - g_PlStart[i] < PLANT_GROW_SEC) return 231;
+	return 232;
+}
+
+stock Plant_Do(playerid)
+{
+	new i = Plant_Near(playerid), q[90];
+	if (i == -1 || g_PlBusy[playerid]) return 0;
+	if (!g_PlStart[i])
+	{
+		g_PlBusy[playerid] = 1;
+		TogglePlayerControllable(playerid, 0);
+		ApplyAnimation(playerid, "BOMBER", "BOM_Plant_Loop", 4.1, 1, 0, 0, 0, 0, 1);
+		SetTimerEx("Plant_Planted", 4000, false, "ii", playerid, i);
+		return 1;
+	}
+	new left = PLANT_GROW_SEC - (gettime() - g_PlStart[i]);
+	if (left > 0)
+	{
+		format(q, sizeof q, "Ca pousse encore : reviens dans %d min %d s.", left / 60, left % 60);
+		SendClientMessage(playerid, PLANT_COL_ERR, q);
+		return 1;
+	}
+	g_PlBusy[playerid] = 1;
+	TogglePlayerControllable(playerid, 0);
+	ApplyAnimation(playerid, "BOMBER", "BOM_Plant_Loop", 4.1, 1, 0, 0, 0, 0, 1);
+	SetTimerEx("Plant_Harvested", 4000, false, "ii", playerid, i);
+	return 1;
+}
+
 forward Plant_Planted(playerid, i);
 public Plant_Planted(playerid, i)
 {
+	g_PlBusy[playerid] = 0;
 	if (i < 0 || i >= PLANT_MAX || !g_PlUsed[i]) return 0;
 	if (IsPlayerConnected(playerid)) { TogglePlayerControllable(playerid, 1); ClearAnimations(playerid); }
 	g_PlStart[i] = gettime();
 	if (g_PlObj[i] != INVALID_OBJECT_ID) DestroyObject(g_PlObj[i]);
-	g_PlObj[i] = CreateObject(806, g_PlPos[i][0], g_PlPos[i][1], g_PlPos[i][2] - 0.9, 0.0, 0.0, 0.0, 150.0);
-	if (IsPlayerConnected(playerid)) SendClientMessage(playerid, PLANT_COL, "Plantation : graine plantee. Reviens dans 5 minutes pour /recolter.");
+	// la plante sort de terre pendant 5 min (elle monte de 70 cm)
+	g_PlObj[i] = CreateObject(806, g_PlPos[i][0], g_PlPos[i][1], g_PlPos[i][2] - 1.6, 0.0, 0.0, 0.0, 150.0);
+	MoveObject(g_PlObj[i], g_PlPos[i][0], g_PlPos[i][1], g_PlPos[i][2] - 0.9, 0.7 / float(PLANT_GROW_SEC));
+	if (IsPlayerConnected(playerid)) SendClientMessage(playerid, PLANT_COL, "Plantation : graine plantee. Reviens dans 5 minutes pour recolter.");
 	return 1;
 }
 
 forward Plant_Harvested(playerid, i);
 public Plant_Harvested(playerid, i)
 {
+	g_PlBusy[playerid] = 0;
 	if (IsPlayerConnected(playerid)) { TogglePlayerControllable(playerid, 1); ClearAnimations(playerid); }
 	if (i < 0 || i >= PLANT_MAX || !g_PlUsed[i] || !g_PlStart[i]) return 0;
 	g_PlStart[i] = 0;
@@ -96,7 +138,7 @@ stock Plant_OnCommand(playerid, const cmdtext[])
 			db_get_field(r, 0, f, sizeof f); db_free_result(r);
 			g_PlId[n] = strval(f); g_PlPos[n][0] = x; g_PlPos[n][1] = y; g_PlPos[n][2] = z;
 			g_PlUsed[n] = 1; g_PlObj[n] = INVALID_OBJECT_ID; g_PlStart[n] = 0;
-			format(q, sizeof q, "Plantation #%d creee ici. Les joueurs font /planter.", g_PlId[n]);
+			format(q, sizeof q, "Plantation #%d creee ici. Les joueurs auront le bouton Planter en arrivant dessus.", g_PlId[n]);
 			return SendClientMessage(playerid, PLANT_COL, q), 1;
 		}
 		if (!strcmp(sub, "liste", true))
@@ -128,31 +170,9 @@ stock Plant_OnCommand(playerid, const cmdtext[])
 		SendClientMessage(playerid, PLANT_COL, "/plantation creer | liste | suppr <id>");
 		return 1;
 	}
-	if (!strcmp(cmdtext, "/planter", true))
+	if (!strcmp(cmdtext, "/planter", true) || !strcmp(cmdtext, "/recolter", true))
 	{
-		new i = Plant_Near(playerid);
-		if (i == -1) return SendClientMessage(playerid, PLANT_COL_ERR, "Aucune plantation ici."), 1;
-		if (g_PlStart[i]) return SendClientMessage(playerid, PLANT_COL_ERR, "Deja plante. /recolter quand c'est pret."), 1;
-		TogglePlayerControllable(playerid, 0);
-		ApplyAnimation(playerid, "BOMBER", "BOM_Plant_Loop", 4.1, 1, 0, 0, 0, 0, 1);
-		SendClientMessage(playerid, PLANT_COL, "Tu plantes...");
-		SetTimerEx("Plant_Planted", 4000, false, "ii", playerid, i);
-		return 1;
-	}
-	if (!strcmp(cmdtext, "/recolter", true))
-	{
-		new i = Plant_Near(playerid), q[90];
-		if (i == -1) return SendClientMessage(playerid, PLANT_COL_ERR, "Aucune plantation ici."), 1;
-		if (!g_PlStart[i]) return SendClientMessage(playerid, PLANT_COL_ERR, "Rien de plante. /planter d'abord."), 1;
-		new left = PLANT_GROW_SEC - (gettime() - g_PlStart[i]);
-		if (left > 0)
-		{
-			format(q, sizeof q, "Ca pousse encore : reviens dans %d min %d s.", left / 60, left % 60);
-			return SendClientMessage(playerid, PLANT_COL_ERR, q), 1;
-		}
-		TogglePlayerControllable(playerid, 0);
-		ApplyAnimation(playerid, "BOMBER", "BOM_Plant_Loop", 4.1, 1, 0, 0, 0, 0, 1);
-		SetTimerEx("Plant_Harvested", 4000, false, "ii", playerid, i);
+		if (!Plant_Do(playerid)) SendClientMessage(playerid, PLANT_COL_ERR, "Aucune plantation ici.");
 		return 1;
 	}
 	return 0;

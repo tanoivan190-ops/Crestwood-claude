@@ -1372,6 +1372,9 @@ stock Interact_Key(playerid)
 	new svcKey = Svc_InteractKey(playerid);      // pompe a essence (150) / location (160)
 	if (svcKey) return svcKey;
 
+	new plKey = Plant_InteractKey(playerid);     // [v23ao] plantation (230..232)
+	if (plKey) return plKey;
+
 	new npcKey = Npc_InteractKey(playerid);       // [v18] parler a un PNJ (170)
 	if (npcKey) return npcKey;
 
@@ -1430,6 +1433,9 @@ stock Interact_Send(playerid, key)
 		case 150: format(json, sizeof json, "{\"show\":1,\"id\":\"fuel\",\"label\":\"Pompe\"}");
 		case 160: format(json, sizeof json, "{\"show\":1,\"id\":\"rent\",\"label\":\"Location\"}");
 		case 170: format(json, sizeof json, "{\"show\":1,\"id\":\"talk\",\"label\":\"Parler\"}");
+		case 230: format(json, sizeof json, "{\"show\":1,\"id\":\"fish\",\"label\":\"Planter\"}");
+		case 231: format(json, sizeof json, "{\"show\":1,\"id\":\"fish\",\"label\":\"Ca pousse...\"}");
+		case 232: format(json, sizeof json, "{\"show\":1,\"id\":\"fish\",\"label\":\"Recolter\"}");
 		case 190: format(json, sizeof json, "{\"show\":1,\"id\":\"clothes\",\"label\":\"Vetements\"}");
 		case 200: format(json, sizeof json, "{\"show\":1,\"id\":\"bike\",\"label\":\"Location de velo\"}");
 		case 210: format(json, sizeof json, "{\"show\":1,\"id\":\"police\",\"label\":\"Bodycam\"}");
@@ -1511,6 +1517,7 @@ stock Interact_Do(playerid)
 		case 20:               Bike_Use(playerid);           // [v25] location de velo
 		case 21:               Bc_Open(playerid);            // [v30c] bureau bodycam
 		case 22:               Cas_Open(playerid);           // [v44] casino
+		case 23:               Plant_Do(playerid);           // [v23ao] plantation
 	}
 	// met a jour l'icone tout de suite (banque ouverte -> cachee, cadenas -> nouveau libelle)
 	Interact_Refresh(playerid);

@@ -11,7 +11,7 @@ Usage :
   --liste  affiche les modeles de forme disponibles pour cette categorie / ce corps
 
 Chaque image devient un NOUVEL habit, AJOUTE A LA FIN de la categorie (les numeros deja
-enregistres des joueurs ne bougent pas). L'image est mise en 512x512 PNG.
+enregistres des joueurs ne bougent pas). La photo (vue de face) est placee sur le DEVANT de l'habit, le reste prend la couleur du tissu.
 Met a jour : catalogue.json, catalogue.js, SouthClothes.h (samp et samp32).
 ATTENTION : l'image est appliquee comme TEXTURE sur la forme de l'habit (comme un tissu / imprime),
 pas comme une photo plaquee : une vraie photo sera etiree sur le modele.
@@ -24,6 +24,37 @@ ROOT = Path(__file__).resolve().parents[1]
 CATS = {'haut': ['southTop'], 'bas': ['southBottom'], 'chaussures': ['southShoes'], 'sacs': ['southBackpack'],
         'tete': ['southMask'], 'bijoux': ['southEar', 'southClock']}
 MODEL = {'homme': 7, 'femme': 9}
+
+
+# Zone "devant" de chaque forme dans la texture (fractions x0,y0,x1,y1), relevee sur le maillage du corps (male.dff).
+FRONT = {'fantasy_m_torso4': (0.31, 0.42, 0.72, 0.99), 'fantasy_m_torso2': (0.01, 0.37, 0.46, 0.99)}
+
+
+def dominant(im):
+    """Couleur du tissu : mediane des pixels non blancs du centre de l'image."""
+    w, h = im.size
+    c = im.crop((int(w * .3), int(h * .25), int(w * .7), int(h * .85))).resize((48, 48))
+    px = [p for p in c.getdata() if min(p) < 238] or list(c.getdata())
+    return tuple(sorted(p[k] for p in px)[len(px) // 2] for k in range(3))
+
+
+def make_texture(im, material):
+    """Photo (vue de face) -> texture 512x512 posee au bon endroit du corps :
+    le devant de la photo sur le devant de l'habit, couleur du tissu partout ailleurs (dos, cotes, manches)."""
+    bg = Image.new('RGB', im.size, (255, 255, 255))
+    box = ImageChops.difference(im, bg).convert('L').point(lambda v: 255 if v > 20 else 0).getbbox()
+    if box: im = im.crop(box)
+    col = dominant(im)
+    tex = Image.new('RGB', (512, 512), col)
+    f = FRONT.get(material)
+    if f:
+        w, h = im.size
+        body = im.crop((int(w * .24), int(h * .10), int(w * .76), h))
+        x0, y0, x1, y1 = [int(v * 512) for v in f]
+        body = Image.eval(body, lambda v: v)  # copie
+        body = Image.composite(Image.new('RGB', body.size, col), body, body.convert('L').point(lambda v: 255 if v > 243 else 0))   # fond blanc -> couleur du tissu
+        tex.paste(body.resize((x1 - x0, y1 - y0), Image.LANCZOS), (x0, y0))
+    return tex.convert('RGBA')
 
 
 def q(s):
@@ -70,11 +101,7 @@ def main():
         while any(it['name'] == 'cw_%s_%s_%d' % (a.cat, a.corps, n) for it in g['items'] + new):
             n += 1
         name = 'cw_%s_%s_%d' % (a.cat, a.corps, n)
-        im = Image.open(p).convert('RGB')
-        bg = Image.new('RGB', im.size, (255, 255, 255))   # coupe les bords blancs autour de la photo
-        box = ImageChops.difference(im, bg).convert('L').point(lambda v: 255 if v > 20 else 0).getbbox()
-        if box: im = im.crop(box)
-        im.convert('RGBA').resize((512, 512), Image.LANCZOS).save(out_dir / (name + '.png'))
+        make_texture(Image.open(p).convert('RGB'), tpl['material']).save(out_dir / (name + '.png'))
         new.append({'name': name, 'material': tpl['material'], 'texture': '%d/custom/%s.png' % (model, name),
                     'apply': tpl['apply'], 'remove': tpl['remove']})
         print('Ajoute : %s (numero %d dans %s)' % (name, len(g['items']) + len(new), g['label']))

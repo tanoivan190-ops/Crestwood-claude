@@ -2042,7 +2042,7 @@ stock Auth_OnCommand(playerid, const cmdtext[])
 #define INV_DIALOG_UPDATE     9531
 #define INV_DIALOG_CLOSE      9532
 
-#define INV_ITEM_COUNT        12
+#define INV_ITEM_COUNT        13
 #define INV_MAX_QTY           99
 #define INV_MAX_WEIGHT        50000       // [v2] poids max du sac en grammes (50 kg)
 #define INV_SLOTS             5           // [v2] emplacements rapides
@@ -2057,11 +2057,12 @@ new g_InvItems[INV_ITEM_COUNT][24] =
 	"liasse_billets", "gilet_tactique", "vody", "eau_kirene",
 	"carte_sim",                      // puce du telephone (module TELEPHONE)
 	"hamburger", "bandage",           // [v2] nourriture / soins
-	"tablette_job"                    // [v18] tablette job (inventaire / roue)
+	"tablette_job",                   // [v18] tablette job (inventaire / roue)
+	"herbe"                           // [v23ao] herbe recoltee (plantations)
 };
 // [v2] poids de chaque objet (grammes) et objet 3D pose au sol
-new const g_InvWeight[INV_ITEM_COUNT] = { 220, 220, 900, 80, 120, 3500, 400, 600, 10, 350, 60, 650 };
-new const g_InvGroundModel[INV_ITEM_COUNT] = { 18874, 18874, 2226, 2969, 1212, 1242, 1486, 1484, 2969, 2768, 11738, 2969 };
+new const g_InvWeight[INV_ITEM_COUNT] = { 220, 220, 900, 80, 120, 3500, 400, 600, 10, 350, 60, 650, 50 };
+new const g_InvGroundModel[INV_ITEM_COUNT] = { 18874, 18874, 2226, 2969, 1212, 1242, 1486, 1484, 2969, 2768, 11738, 2969, 2969 };
 
 new g_InvSlot[MAX_PLAYERS][INV_SLOTS];      // index d'objet (-1 = vide)
 new g_InvSlotLoaded[MAX_PLAYERS];
@@ -25285,6 +25286,7 @@ public OnGameModeInit()
 	FishHouse_OnInit();
 	Cw_OnInit();            // [v15] (apres les maisons : encheres)
 	Npc_OnInit();           // [v18] PNJ + quetes
+	Plant_OnInit();         // [v23ao] plantations
 	Cj_OnInit();            // [v18] emplois du staff + tablette job
 	Vie_OnInit();           // [v19] faim/soif, niveaux, apparence, loto
 	Ville_OnInit();         // [v19b] courses de rue, mariages
@@ -25764,6 +25766,7 @@ public OnPlayerCommandText(playerid, cmdtext[])
 	if (Phone_OnCommand(playerid, cmdtext)) return 1;
 	if (Kit_OnCommand(playerid, cmdtext)) return 1;
 	if (Npc_OnCommand(playerid, cmdtext)) return 1;    // [v18] /quetes /abandonner /pnj
+	if (Plant_OnCommand(playerid, cmdtext)) return 1;  // [v23ao] /plantation /planter /recolter /tphopital
 	if (Cj_OnCommand(playerid, cmdtext)) return 1;     // [v18] /tablette /emploi /finemploi
 	if (Ord_OnCommand(playerid, cmdtext)) return 1;   // [v22] /livrer
 	if (Missions_OnCommand(playerid, cmdtext)) return 1;   // [v30] /mission /permis /plantation
@@ -25979,6 +25982,7 @@ public OnPlayerClickPlayer(playerid, clickedplayerid, source)
 #include <Jbl>             // [v14] enceinte JBL + barre rapide du HUD
 #include <Cw15>            // [v15] encheres maisons, zones vertes, invisibilite staff, blesses, ceinture, HUD
 #include <MapFile>         // [v18] import de mappings (Pawn / Texture Studio / MTA .map) sans recompiler
+#include <Plant>           // [v23ao] plantations d'herbe
 #include <Npc>             // [v18] PNJ vivants (staff), braquage des vendeurs, quetes (scooter, permis avion, colis)
 #include <JobPro>          // [v18] tablette job + emplois crees par le staff (panel admin)
 #include <Vie>

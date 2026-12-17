@@ -23,7 +23,8 @@
     pizza:          { name: "Pizza",              tag: "Nourriture", w: 450,  use: "Manger",    desc: "Une part de pizza : +40 faim, +30 de santé." },
     soda:           { name: "Soda",               tag: "Boisson",    w: 400,  use: "Boire",     desc: "Un soda bien frais : +30 soif, +8 de santé." },
     bandage:        { name: "Bandage",            tag: "Soins",      w: 60,   use: "Soigner",   desc: "Pansement de premiers secours : +35 de santé." },
-    tablette_job:   { name: "Tablette Job",       tag: "Travail",    w: 650,  use: "Ouvrir",    desc: "Ta tablette d'emploi : métiers, emplois Crestwood, prise de service, GPS et quêtes. S'ouvre aussi depuis la roue." }
+    tablette_job:   { name: "Tablette Job",       tag: "Travail",    w: 650,  use: "Ouvrir",    desc: "Ta tablette d'emploi : métiers, emplois Crestwood, prise de service, GPS et quêtes. S'ouvre aussi depuis la roue." },
+    herbe:          { name: "Herbe",              tag: "Plantation", w: 50,   use: "",          desc: "Herbe récoltée sur une plantation. Se transforme et se vend par les gangs." }
   };
   const info = (id) => CATALOG[id] || { name: id, tag: "Objet", w: 0, use: "", desc: "" };
   const $ = (id) => document.getElementById(id);
@@ -39,7 +40,7 @@
   const nm = (s) => String(s || "").replace(/_/g, " ");
   function img(id) {
     const i = document.createElement("img");
-    i.alt = ""; i.src = "items/" + id + ".png";
+    i.alt = ""; i.src = "items/" + id + (id === "herbe" ? ".jpg" : ".png");
     i.onerror = () => { if (!i.dataset.svg) { i.dataset.svg = 1; i.src = "items/" + id + ".svg"; } else i.style.visibility = "hidden"; };
     return i;
   }

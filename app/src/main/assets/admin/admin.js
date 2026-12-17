@@ -925,6 +925,10 @@ function renderFactions() {
     { cat: "Médical", c: "/nourrir", lvl: 2, d: "Remettre la faim et la soif à 100 (toi si pas d'ID).", p: [{ ph: "ID joueur", num: true, w: 90, opt: true }] },
     { cat: "Monde", c: "/sondage", lvl: 1, d: "Lancer un sondage oui / non à tout le serveur.", p: [{ ph: "Question", w: 260 }] },
     { cat: "Monde", c: "/meteo", lvl: 1, d: "Relancer le cycle météo (auto) ou figer une météo (0 à 45).", p: [{ ph: "auto ou 0-45", w: 120 }] },
+    { cat: "Monde", c: "/plantation creer", lvl: 4, d: "Créer une parcelle de plantation d'herbe ici (joueurs : /planter puis /recolter après 5 min)." },
+    { cat: "Monde", c: "/plantation liste", lvl: 4, d: "Liste des plantations." },
+    { cat: "Monde", c: "/plantation suppr", lvl: 4, d: "Supprimer une plantation.", p: [P.n] },
+    { cat: "Lieux", c: "/tphopital", lvl: 1, d: "Se téléporter à l'hôpital All Saints." },
     { cat: "Monde", c: "/points", lvl: 4, d: "Panneau des points : pompes, locations, arrivées, lieux." },
     { cat: "Mappings", c: "/mapdata", lvl: 7, d: "Mappings à modèles perso (Banque Atlas, Mécano, Concession SF) : actifs au prochain redémarrage. Seulement si la data est à jour.", p: [{ sel: [["on", "Activer"], ["off", "Couper"]] }] },
     { cat: "Mappings", c: "/mapdata hopital", lvl: 7, d: "Hôpital EMS (pack SAMU47) au prochain redémarrage, seulement si les modèles 5402/5403 sont dans la data.", p: [{ sel: [["on", "Activer"], ["off", "Couper"]] }] },
@@ -1094,6 +1098,18 @@ function renderFactions() {
 
     box.appendChild(serverCard("Lieux & portes d'intérieurs", 1, (c) => {
       const list = el("div", "adm-lockers");
+      {
+        const hrow = el("div", "adm-locker");
+        const hinfo = el("div", "adm-locker-info");
+        hinfo.appendChild(el("b", "", "Hôpital All Saints (Los Santos)"));
+        hinfo.appendChild(el("small", "", "Apparition après la mort"));
+        hrow.appendChild(hinfo);
+        const hgo = el("button", "adm-btn", "Y aller");
+        hgo.type = "button";
+        hgo.addEventListener("click", () => send("cmd", 0, "/tphopital"));
+        hrow.appendChild(hgo);
+        list.appendChild(hrow);
+      }
       PLACES.forEach((pl, i) => {
         const row = el("div", "adm-locker");
         const info = el("div", "adm-locker-info");

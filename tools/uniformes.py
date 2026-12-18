@@ -208,6 +208,8 @@ def d_photo(name, box, extra=None):
     tw, th = int(0.40 * S), int(0.58 * S)
     im = im.resize((tw, th), Image.LANCZOS)
     a = np.asarray(im).astype(float)
+    if 'parade_2' in name or 'parade_3' in name or 'parade_1' in name:
+        a = 255 * (a / 255) ** 0.72          # les vestes noires paraissent trop sombres en jeu : on eclaircit les details
     white = (a.min(axis=2) > 236)
     alpha = np.where(white, 0.0, 255.0)
     # fondu des bords (4 %)

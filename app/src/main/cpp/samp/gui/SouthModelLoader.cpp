@@ -607,7 +607,7 @@ bool SouthModelLoader::PreloadBodies() {
     if (PreloadObjects()) { s_done = true; return true; }
     if (++s_tries >= 20) {
         s_done = true;
-        FLog("[models] abandon du remplacement des objets APK apres %d essais (modeles d'origine gardes)", s_tries);
+        Log("[models] abandon du remplacement des objets APK apres %d essais (modeles d'origine gardes)", s_tries);
     }
     return s_done;
 }
@@ -755,8 +755,8 @@ bool SouthModelLoader::PreloadObjects() {
     for (const auto& m : kCwObjModels) {
         if (s_objDone[m.id]) continue;
         std::string err;
-        if (ReplaceObjectModel(m.id, m.asset, m.drawDist, err)) { s_objDone[m.id] = true; FLog("[models] %s", err.c_str()); }
-        else { all = false; FLog("[models] objet %d (%s) : %s", m.id, m.asset, err.c_str()); }
+        if (ReplaceObjectModel(m.id, m.asset, m.drawDist, err)) { s_objDone[m.id] = true; Log("[models] %s", err.c_str()); }
+        else { all = false; Log("[models] objet %d (%s) : %s", m.id, m.asset, err.c_str()); }
     }
     return all;
 }

@@ -17,6 +17,16 @@ new g_PlBusy[MAX_PLAYERS];
 new g_PpUsed[PLANT_MAXP], g_PpSpot[PLANT_MAXP], g_PpStart[PLANT_MAXP], g_PpObj[PLANT_MAXP], g_PpObj2[PLANT_MAXP];
 new Float:g_PpPos[PLANT_MAXP][3];
 
+// [v23as] teleportation sure : on fige le joueur jusqu'a ce que le sol du mapping soit charge (sinon on tombe dans le sol)
+stock Plant_Tp(playerid, Float:x, Float:y, Float:z)
+{
+	SetPlayerInterior(playerid, 0); SetPlayerVirtualWorld(playerid, 0);
+	TogglePlayerControllable(playerid, 0);
+	SetPlayerPos(playerid, x, y, z + 3.0);
+	Pts_WaitStream(playerid, x, y, z + 0.5);
+	return 1;
+}
+
 stock Plant_OnInit()
 {
 	g_PlantDB = db_open("crestwood_plants.db");
@@ -145,15 +155,14 @@ stock Plant_OnCommand(playerid, const cmdtext[])
 	{
 		if (Admin_Level(playerid) < 1) return 0;
 		SetPlayerInterior(playerid, 0); SetPlayerVirtualWorld(playerid, 0);
-		SetPlayerPos(playerid, 1172.03, -1323.09, 14.4562);
+		Plant_Tp(playerid, 1172.03, -1323.09, 14.4562);
 		SendClientMessage(playerid, PLANT_COL, "Tu es a l'hopital All Saints.");
 		return 1;
 	}
 	if (!strcmp(cmdtext, "/tparmee", true))
 	{
 		if (Admin_Level(playerid) < 1) return 0;
-		SetPlayerInterior(playerid, 0); SetPlayerVirtualWorld(playerid, 0);
-		SetPlayerPos(playerid, 2720.4, -2369.6, 13.2);
+		Plant_Tp(playerid, 2720.4, -2369.6, 13.2);
 		SendClientMessage(playerid, PLANT_COL, "Tu es a la base de l'armee de Los Santos.");
 		return 1;
 	}
@@ -205,8 +214,7 @@ stock Plant_OnCommand(playerid, const cmdtext[])
 			for (new i = 0; i < PLANT_MAX; i++)
 			{
 				if (!g_PlUsed[i] || g_PlId[i] != id) continue;
-				SetPlayerInterior(playerid, 0); SetPlayerVirtualWorld(playerid, 0);
-				SetPlayerPos(playerid, g_PlPos[i][0], g_PlPos[i][1], g_PlPos[i][2] + 1.0);
+				Plant_Tp(playerid, g_PlPos[i][0], g_PlPos[i][1], g_PlPos[i][2] + 0.5);
 				return SendClientMessage(playerid, PLANT_COL, "Tu es sur la plantation."), 1;
 			}
 			return SendClientMessage(playerid, PLANT_COL_ERR, "Plantation introuvable (/plantation liste)."), 1;
@@ -252,7 +260,13 @@ public Plant_ClickMap(playerid, Float:x, Float:y, Float:z)
 		new v = GetPlayerVehicleID(playerid);
 		SetVehiclePos(v, x, y, z + 1.0);
 	}
-	else SetPlayerPosFindZ(playerid, x, y, 1000.0);
+	else
+	{
+		new Float:fz = z;
+		SetPlayerPosFindZ(playerid, x, y, 1000.0);
+		GetPlayerPos(playerid, x, y, fz);
+		Plant_Tp(playerid, x, y, fz);
+	}
 	SendClientMessage(playerid, PLANT_COL, "Teleporte sur ton marqueur de carte.");
 	return 1;
 }

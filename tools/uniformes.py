@@ -86,7 +86,7 @@ def make(front, back, base_item, tint, flat=None):
         cat = json.load(open(SOUTH / 'catalogue.json'))
         b = Image.open(SOUTH / cat[0]['items'][base_item - 1]['texture']).convert('RGB')
         size = b.size[0]
-        a = np.asarray(b).astype(float); lum = a.mean(axis=2, keepdims=True); lum = lum / np.median(lum)
+        a = np.asarray(b).astype(float); lum = a.mean(axis=2, keepdims=True); lum = 1 + (lum / np.median(lum) - 1) * 0.3   # tissu lisse (la texture d'origine est un tricot)
         tex = np.clip(np.array(tint, float)[None, None, :] * lum, 0, 255).astype(np.uint8)
     else:
         tex = np.zeros((size, size, 3), np.uint8); tex[:] = tint
@@ -196,15 +196,55 @@ def d_parade(variant):
     return f, b
 
 
+SRC = ROOT / 'tools/clothes_src'
+
+
+def d_photo(name, box, extra=None):
+    """Le devant REEL de la photo (zone du torse, sans les manches) est pose sur le torse du personnage ;
+    bords fondus, fond blanc transparent. Les manches / le dos restent le tissu teinte + galons dessines."""
+    im = Image.open(SRC / name).convert('RGB')
+    w, h = im.size
+    im = im.crop((int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)))
+    tw, th = int(0.40 * S), int(0.58 * S)
+    im = im.resize((tw, th), Image.LANCZOS)
+    a = np.asarray(im).astype(float)
+    white = (a.min(axis=2) > 236)
+    alpha = np.where(white, 0.0, 255.0)
+    # fondu des bords (4 %)
+    fx = np.minimum(np.arange(tw), np.arange(tw)[::-1]) / (0.06 * tw); fy = np.minimum(np.arange(th), np.arange(th)[::-1]) / (0.04 * th)
+    alpha *= np.clip(np.minimum(fx[None, :], fy[:, None]), 0, 1)
+    rgba = np.dstack([a, alpha]).astype(np.uint8)
+    f, b = Canvas(), Canvas()
+    f.im.paste(Image.fromarray(rgba, 'RGBA'), (int((-0.20 - X0) * S), int((Z1 - 0.63) * S)))
+    f.d = ImageDraw.Draw(f.im)
+    if extra: extra(f, b)
+    for sg in (1, -1):
+        arm_bands(f, sg, [(0.0, 0.05)], GOLD if 'parade' in name else NAVY); arm_bands(b, sg, [(0.0, 0.05)], GOLD if 'parade' in name else NAVY)
+    return f, b
+
+
+def tint_of(name, box):
+    im = Image.open(SRC / name).convert('RGB'); w, h = im.size
+    return ac.dominant(im.crop((int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h))))
+
+
+BOX = {'chemise_longue.jpg': (.32, .04, .74, .99), 'chemise_courte.jpg': (.30, .15, .70, .77), 'parade_1.jpg': (.35, .02, .66, .95),
+       'parade_2.jpg': (.35, .14, .67, .93), 'parade_3.jpg': (.26, .10, .66, .87), 'parade_4.jpg': (.27, .0, .74, .98)}
+
+
+def PH(name, base):
+    return (base, tint_of(name, BOX[name]), lambda: d_photo(name, BOX[name]))
+
+
 DESIGNS = {
     # nom : (corps de base (numero d'habit manches longues), teinte, dessin)
-    'cw_haut_homme_1': (73, SKY, lambda: d_chemise_police(True)),
-    'cw_haut_homme_2': (0, (122, 160, 214), d_courte),
+    'cw_haut_homme_1': PH('chemise_longue.jpg', 73),
+    'cw_haut_homme_2': PH('chemise_courte.jpg', 0),
     'cw_haut_homme_3': (0, (30, 30, 32), d_gilet),
-    'cw_haut_homme_4': (73, NAVY, lambda: d_parade(1)),
-    'cw_haut_homme_5': (73, BLACK, lambda: d_parade(2)),
-    'cw_haut_homme_6': (73, BLACK, lambda: d_parade(3)),
-    'cw_haut_homme_7': (73, (18, 38, 96), lambda: d_parade(4)),
+    'cw_haut_homme_4': PH('parade_1.jpg', 73),
+    'cw_haut_homme_5': PH('parade_2.jpg', 73),
+    'cw_haut_homme_6': PH('parade_3.jpg', 73),
+    'cw_haut_homme_7': PH('parade_4.jpg', 73),
 }
 
 if __name__ == '__main__':

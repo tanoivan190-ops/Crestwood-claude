@@ -25345,6 +25345,7 @@ public OnPlayerRequestClass(playerid, classid)
 
 public OnPlayerConnect(playerid)
 {
+	Worn_OnConnect(playerid);   // [v23ap]
 	Auth_OnConnect(playerid);
 	Admin_OnConnect(playerid);
 	Inv_OnPlayerReset(playerid);
@@ -25632,6 +25633,7 @@ stock Spawn_OnDialog(playerid, dialogid, response, listitem)
 }
 public OnPlayerSpawn(playerid)
 {
+	Worn_OnSpawn(playerid);   // [v23ap]
 	Cw_SpawnUnfreezeStart(playerid);   // [v23k]
 	Bank_OnSpawn(playerid);
 	Cloth_OnSpawn(playerid);
@@ -25778,6 +25780,7 @@ public OnPlayerCommandText(playerid, cmdtext[])
 	if (Phone_OnCommand(playerid, cmdtext)) return 1;
 	if (Kit_OnCommand(playerid, cmdtext)) return 1;
 	if (Npc_OnCommand(playerid, cmdtext)) return 1;    // [v18] /quetes /abandonner /pnj
+	if (Worn_OnCommand(playerid, cmdtext)) return 1;   // [v23ap] /sac /gilet /ajuste
 	if (Plant_OnCommand(playerid, cmdtext)) return 1;  // [v23ao] /plantation /planter /recolter /tphopital
 	if (Cj_OnCommand(playerid, cmdtext)) return 1;     // [v18] /tablette /emploi /finemploi
 	if (Ord_OnCommand(playerid, cmdtext)) return 1;   // [v22] /livrer
@@ -25995,6 +25998,7 @@ public OnPlayerClickPlayer(playerid, clickedplayerid, source)
 #include <Cw15>            // [v15] encheres maisons, zones vertes, invisibilite staff, blesses, ceinture, HUD
 #include <MapFile>         // [v18] import de mappings (Pawn / Texture Studio / MTA .map) sans recompiler
 #include <Plant>           // [v23ao] plantations d'herbe
+#include <Worn>            // [v23ap] sac livreur + gilet 3D
 #include <Npc>             // [v18] PNJ vivants (staff), braquage des vendeurs, quetes (scooter, permis avion, colis)
 #include <JobPro>          // [v18] tablette job + emplois crees par le staff (panel admin)
 #include <Vie>

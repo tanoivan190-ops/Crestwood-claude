@@ -16473,6 +16473,7 @@ stock MapObj_AppendBlips(json[], size, &n)
 		strcat(json, part, size);
 	}
 	Cs_AppendBlips(json, size, n);   // [v21] magasins de vetements
+	Plant_AppendBlips(json, size, n);   // [v23ar] locations / parkings
 	return 1;
 }
 
@@ -25326,6 +25327,11 @@ public OnGameModeExit()
 	Admin_OnExit();
 	Auth_OnExit();
 	return 1;
+}
+
+public OnPlayerClickMap(playerid, Float:fX, Float:fY, Float:fZ)
+{
+	return CallLocalFunction("Plant_ClickMap", "ifff", playerid, fX, fY, fZ);
 }
 
 public OnPlayerRequestClass(playerid, classid)

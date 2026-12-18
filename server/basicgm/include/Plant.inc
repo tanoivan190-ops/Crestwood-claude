@@ -89,7 +89,7 @@ stock Plant_Do(playerid)
 	{
 		g_PlBusy[playerid] = 1;
 		TogglePlayerControllable(playerid, 0);
-		ApplyAnimation(playerid, "BOMBER", "BOM_Plant_Loop", 4.1, 1, 0, 0, 0, 0, 1);
+		ApplyAnimation(playerid, "BOMBER", "BOM_Plant", 4.1, 0, 0, 0, 0, 0, 1);   // accroupi, plante, se releve
 		SetTimerEx("Plant_Harvested", 4000, false, "ii", playerid, h);
 		return 1;
 	}
@@ -104,7 +104,7 @@ stock Plant_Do(playerid)
 	g_PpPos[p][0] = x; g_PpPos[p][1] = y; g_PpPos[p][2] = z - 1.0;
 	g_PlBusy[playerid] = 1;
 	TogglePlayerControllable(playerid, 0);
-	ApplyAnimation(playerid, "BOMBER", "BOM_Plant_Loop", 4.1, 1, 0, 0, 0, 0, 1);
+	ApplyAnimation(playerid, "BOMBER", "BOM_Plant", 4.1, 0, 0, 0, 0, 0, 1);   // accroupi, plante, se releve
 	SetTimerEx("Plant_Planted", 4000, false, "ii", playerid, p);
 	return 1;
 }
@@ -149,19 +149,35 @@ stock Plant_OnCommand(playerid, const cmdtext[])
 		SendClientMessage(playerid, PLANT_COL, "Tu es a l'hopital All Saints.");
 		return 1;
 	}
+	if (!strcmp(cmdtext, "/tparmee", true))
+	{
+		if (Admin_Level(playerid) < 1) return 0;
+		SetPlayerInterior(playerid, 0); SetPlayerVirtualWorld(playerid, 0);
+		SetPlayerPos(playerid, 2720.4, -2369.6, 13.2);
+		SendClientMessage(playerid, PLANT_COL, "Tu es a la base de l'armee de Los Santos.");
+		return 1;
+	}
 	if (!strcmp(cmdtext, "/plantation", true, 11))
 	{
 		if (Admin_Level(playerid) < 4) return 0;
-		new sub[16];
+		new sub[64];
 		sub[0] = 0;
 		if (cmdtext[11] == ' ') strcat(sub, cmdtext[12], sizeof sub);
-		if (!strcmp(sub, "creer", true))
+		if (!strcmp(sub, "creer", true, 5))
 		{
 			new n = -1;
 			for (new i = 0; i < PLANT_MAX; i++) if (!g_PlUsed[i]) { n = i; break; }
 			if (n == -1) return SendClientMessage(playerid, PLANT_COL_ERR, "Plantations : maximum atteint."), 1;
 			new Float:x, Float:y, Float:z, q[120], DBResult:r, f[12];
 			GetPlayerPos(playerid, x, y, z);
+			if (sub[5] == ' ')      // /plantation creer <x> <y> <z>
+			{
+				new c1 = strfind(sub, " ", false, 6);
+				x = floatstr(sub[6]);
+				y = (c1 != -1) ? floatstr(sub[c1 + 1]) : y;
+				new c2 = (c1 != -1) ? strfind(sub, " ", false, c1 + 1) : -1;
+				z = (c2 != -1) ? floatstr(sub[c2 + 1]) : z;
+			}
 			format(q, sizeof q, "INSERT INTO plant_spots (x, y, z) VALUES (%.3f, %.3f, %.3f)", x, y, z);
 			db_free_result(db_query(g_PlantDB, q));
 			r = db_query(g_PlantDB, "SELECT last_insert_rowid()");
@@ -183,6 +199,18 @@ stock Plant_OnCommand(playerid, const cmdtext[])
 			if (!c) SendClientMessage(playerid, PLANT_COL, "Aucune plantation. /plantation creer");
 			return 1;
 		}
+		if (!strcmp(sub, "aller", true, 5))
+		{
+			new id = strval(sub[5]);
+			for (new i = 0; i < PLANT_MAX; i++)
+			{
+				if (!g_PlUsed[i] || g_PlId[i] != id) continue;
+				SetPlayerInterior(playerid, 0); SetPlayerVirtualWorld(playerid, 0);
+				SetPlayerPos(playerid, g_PlPos[i][0], g_PlPos[i][1], g_PlPos[i][2] + 1.0);
+				return SendClientMessage(playerid, PLANT_COL, "Tu es sur la plantation."), 1;
+			}
+			return SendClientMessage(playerid, PLANT_COL_ERR, "Plantation introuvable (/plantation liste)."), 1;
+		}
 		if (!strcmp(sub, "suppr", true, 5))
 		{
 			new id = strval(sub[5]), q[80];
@@ -203,7 +231,7 @@ stock Plant_OnCommand(playerid, const cmdtext[])
 			}
 			return SendClientMessage(playerid, PLANT_COL_ERR, "Plantation introuvable (/plantation liste)."), 1;
 		}
-		SendClientMessage(playerid, PLANT_COL, "/plantation creer | liste | suppr <id>");
+		SendClientMessage(playerid, PLANT_COL, "/plantation creer [x y z] | liste | suppr <id> | aller <id>");
 		return 1;
 	}
 	if (!strcmp(cmdtext, "/planter", true) || !strcmp(cmdtext, "/recolter", true))
@@ -212,4 +240,31 @@ stock Plant_OnCommand(playerid, const cmdtext[])
 		return 1;
 	}
 	return 0;
+}
+
+// [v23ar] clic sur la carte = teleportation (staff) ; icones de la carte pour les points de location / parking
+forward Plant_ClickMap(playerid, Float:x, Float:y, Float:z);
+public Plant_ClickMap(playerid, Float:x, Float:y, Float:z)
+{
+	if (Admin_Level(playerid) < 1) return 0;
+	if (IsPlayerInAnyVehicle(playerid) && GetPlayerVehicleSeat(playerid) == 0)
+	{
+		new v = GetPlayerVehicleID(playerid);
+		SetVehiclePos(v, x, y, z + 1.0);
+	}
+	else SetPlayerPosFindZ(playerid, x, y, 1000.0);
+	SendClientMessage(playerid, PLANT_COL, "Teleporte sur ton marqueur de carte.");
+	return 1;
+}
+
+stock Plant_AppendBlips(json[], size, &n)
+{
+	new part[64];
+	for (new i = 0; i < g_SvcRentCount; i++)
+	{
+		n++;
+		format(part, sizeof part, "%s{\"x\":%.1f,\"y\":%.1f,\"icon\":84}", (n > 1) ? (",") : (""), g_SvcRentPts[i][0], g_SvcRentPts[i][1]);
+		strcat(json, part, size);
+	}
+	return 1;
 }

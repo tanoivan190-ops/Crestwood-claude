@@ -1040,6 +1040,14 @@ window.SouthCatalogue = [
         "apply": "",
         "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
         "thumb": "7/custom/cw_haut_homme_7_thumb.jpg"
+      },
+      {
+        "name": "cw_haut_homme_8",
+        "material": "fantasy_m_torso2",
+        "texture": "7/custom/cw_haut_homme_8.png",
+        "apply": "body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r",
+        "remove": "body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r",
+        "thumb": "7/custom/cw_haut_homme_8_thumb.jpg"
       }
     ]
   },
@@ -4278,6 +4286,14 @@ window.SouthCatalogue = [
         "texture": "7/backpack/1/9.png",
         "apply": "",
         "remove": ""
+      },
+      {
+        "name": "cw_sacs_homme_1",
+        "material": "fantasy_m_backpack1",
+        "texture": "7/custom/cw_sacs_homme_1.png",
+        "apply": "",
+        "remove": "",
+        "thumb": "7/custom/cw_sacs_homme_1_thumb.jpg"
       }
     ]
   },

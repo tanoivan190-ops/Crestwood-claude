@@ -238,7 +238,7 @@ def tint_of(name, box):
     return ac.dominant(im.crop((int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h))))
 
 
-BOX = {'gilet.jpg': (.17, .04, .80, .82), 'chemise_longue.jpg': (.32, .04, .74, .99), 'chemise_courte.jpg': (.30, .15, .70, .77), 'parade_1.jpg': (.35, .02, .66, .95),
+BOX = {'gilet.jpg': (.14, .10, .86, .93), 'tshirt_livreur.jpg': (.27, .20, .73, .855), 'chemise_longue.jpg': (.32, .04, .74, .99), 'chemise_courte.jpg': (.30, .15, .70, .77), 'parade_1.jpg': (.35, .02, .66, .95),
        'parade_2.jpg': (.35, .14, .67, .93), 'parade_3.jpg': (.26, .10, .66, .87), 'parade_4.jpg': (.27, .0, .74, .98)}
 
 
@@ -255,7 +255,21 @@ def back_parade(f, b):
     b.rect(-0.20, 0.17, 0.20, 0.21, GOLD)
 
 
+GRAY = (170, 172, 176); ORG = (255, 106, 0)
+
+
+def back_tee(f, b):
+    for z0, z1 in ((0.40, 0.44), (0.24, 0.28)):
+        b.rect(-0.20, z0 - 0.008, 0.20, z1 + 0.008, ORG); b.rect(-0.20, z0, 0.20, z1, GRAY)
+    for sg in (1, -1):
+        for cv in (f, b):
+            arm_bands(cv, sg, [(0.085, 0.10), (0.16, 0.175)], ORG); arm_bands(cv, sg, [(0.10, 0.16)], GRAY)
+    b.rect(-0.2, 0.50, 0.2, 0.63, (22, 34, 70))
+
+
 def PH(name, base):
+    if name == 'tshirt_livreur.jpg':
+        return (base, (24, 36, 72), lambda: d_photo(name, BOX[name], back_tee, bands=False))
     if name == 'gilet.jpg':
         return (base, (28, 28, 30), lambda: d_photo(name, BOX[name], back_vest, bands=False))
     if 'parade' in name:
@@ -272,6 +286,7 @@ DESIGNS = {
     'cw_haut_homme_5': PH('parade_2.jpg', 73),
     'cw_haut_homme_6': PH('parade_3.jpg', 73),
     'cw_haut_homme_7': PH('parade_4.jpg', 73),
+    'cw_haut_homme_8': PH('tshirt_livreur.jpg', 0),
 }
 
 if __name__ == '__main__':

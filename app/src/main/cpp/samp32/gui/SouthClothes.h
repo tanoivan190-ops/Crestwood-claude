@@ -151,6 +151,7 @@ inline const Item items0[] = {
     {"cw_haut_homme_5","fantasy_m_torso4","7/custom/cw_haut_homme_5.png","","body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"},
     {"cw_haut_homme_6","fantasy_m_torso4","7/custom/cw_haut_homme_6.png","","body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"},
     {"cw_haut_homme_7","fantasy_m_torso4","7/custom/cw_haut_homme_7.png","","body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r,body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r"},
+    {"cw_haut_homme_8","fantasy_m_torso2","7/custom/cw_haut_homme_8.png","body_armleft,body_armright,fantasy_tatto_arm_l,fantasy_tatto_arm_r","body_torso1,body_torso2,body_torso3,fantasy_tatto_torso_front,fantasy_tatto_torso_back,body_shoulderleft,body_shoulderright,fantasy_tatto_shoulder_l,fantasy_tatto_shoulder_r"},
 };
 inline const Item items1[] = {
     {"shorts_40","fantasy_m_short2","7/pants/6/6.png","body_legleft2,body_legleft3,body_legleft4,body_legleft5,body_legright2,body_legright3,body_legright4,body_legright5,fantasy_tatto_leg_l_2,fantasy_tatto_leg_l_3,fantasy_tatto_leg_l_4,fantasy_tatto_leg_r_2,fantasy_tatto_leg_r_3,fantasy_tatto_leg_r_4","body_legleft1,body_legright1,fantasy_tatto_leg_l_1,fantasy_tatto_leg_r_1"},
@@ -616,6 +617,7 @@ inline const Item items3[] = {
     {"travelbag_16","fantasy_m_backpack2","7/backpack/2/16.png","",""},
     {"travelbag_24","fantasy_m_backpack2","7/backpack/2/24.png","",""},
     {"backpack_9","fantasy_m_backpack1","7/backpack/1/9.png","",""},
+    {"cw_sacs_homme_1","fantasy_m_backpack1","7/custom/cw_sacs_homme_1.png","",""},
 };
 inline const Item items4[] = {
     {"mask_34","fantasy_m_mask2","7/mask/2/17.png","",""},
@@ -1263,10 +1265,10 @@ inline const Item items13[] = {
     {"clock_9","fantasy_f_clock2","7/clock/2/5.png","",""},
 };
 inline const Group groups[] = {
-    {7,"southTop","Camisas","haut",items0,147},
+    {7,"southTop","Camisas","haut",items0,148},
     {7,"southBottom","Calças","bas",items1,195},
     {7,"southShoes","Calçados","chaussures",items2,191},
-    {7,"southBackpack","Mochilas","sacs",items3,73},
+    {7,"southBackpack","Mochilas","sacs",items3,74},
     {7,"southMask","Máscaras","tete",items4,37},
     {7,"southEar","Brincos","bijoux",items5,15},
     {7,"southClock","Relógios","bijoux",items6,10},

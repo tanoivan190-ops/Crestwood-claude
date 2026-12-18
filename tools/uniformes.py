@@ -207,7 +207,7 @@ def d_parade(variant):
 SRC = ROOT / 'tools/clothes_src'
 
 
-def d_photo(name, box, extra=None):
+def d_photo(name, box, extra=None, bands=True):
     """Le devant REEL de la photo (zone du torse, sans les manches) est pose sur le torse du personnage ;
     bords fondus, fond blanc transparent. Les manches / le dos restent le tissu teinte + galons dessines."""
     im = Image.open(SRC / name).convert('RGB')
@@ -229,7 +229,7 @@ def d_photo(name, box, extra=None):
     f.d = ImageDraw.Draw(f.im)
     if extra: extra(f, b)
     for sg in (1, -1):
-        arm_bands(f, sg, [(0.0, 0.05)], GOLD if 'parade' in name else NAVY); arm_bands(b, sg, [(0.0, 0.05)], GOLD if 'parade' in name else NAVY)
+        if bands: arm_bands(f, sg, [(0.0, 0.05)], GOLD if 'parade' in name else NAVY); arm_bands(b, sg, [(0.0, 0.05)], GOLD if 'parade' in name else NAVY)
     return f, b
 
 
@@ -238,11 +238,28 @@ def tint_of(name, box):
     return ac.dominant(im.crop((int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h))))
 
 
-BOX = {'chemise_longue.jpg': (.32, .04, .74, .99), 'chemise_courte.jpg': (.30, .15, .70, .77), 'parade_1.jpg': (.35, .02, .66, .95),
+BOX = {'gilet.jpg': (.17, .04, .80, .82), 'chemise_longue.jpg': (.32, .04, .74, .99), 'chemise_courte.jpg': (.30, .15, .70, .77), 'parade_1.jpg': (.35, .02, .66, .95),
        'parade_2.jpg': (.35, .14, .67, .93), 'parade_3.jpg': (.26, .10, .66, .87), 'parade_4.jpg': (.27, .0, .74, .98)}
 
 
+def back_vest(f, b):
+    VEST = (36, 36, 38); LT = (60, 60, 62)
+    b.poly([(-0.17, 0.08), (0.17, 0.08), (0.17, 0.50), (0.13, 0.60), (0.07, 0.62), (0.05, 0.52), (-0.05, 0.52), (-0.07, 0.62), (-0.13, 0.60), (-0.17, 0.50)], VEST)
+    for k in range(9): b.rect(-0.16, 0.50 - k * 0.04, 0.16, 0.50 - k * 0.04 + 0.004, LT)
+    b.text(0.0, 0.34, 'POLICE', WHITE, 0.075)
+
+
+def back_parade(f, b):
+    epaulettes(b, GOLD)
+    b.line([(0.0, 0.58), (0.0, 0.10)], GOLD, 0.006)
+    b.rect(-0.20, 0.17, 0.20, 0.21, GOLD)
+
+
 def PH(name, base):
+    if name == 'gilet.jpg':
+        return (base, (28, 28, 30), lambda: d_photo(name, BOX[name], back_vest, bands=False))
+    if 'parade' in name:
+        return (base, tint_of(name, BOX[name]), lambda: d_photo(name, BOX[name], back_parade))
     return (base, tint_of(name, BOX[name]), lambda: d_photo(name, BOX[name]))
 
 
@@ -250,7 +267,7 @@ DESIGNS = {
     # nom : (corps de base (numero d'habit manches longues), teinte, dessin)
     'cw_haut_homme_1': PH('chemise_longue.jpg', 73),
     'cw_haut_homme_2': PH('chemise_courte.jpg', 0),
-    'cw_haut_homme_3': (0, (28, 28, 30), d_tshirt_police),
+    'cw_haut_homme_3': PH('gilet.jpg', 0),
     'cw_haut_homme_4': PH('parade_1.jpg', 73),
     'cw_haut_homme_5': PH('parade_2.jpg', 73),
     'cw_haut_homme_6': PH('parade_3.jpg', 73),

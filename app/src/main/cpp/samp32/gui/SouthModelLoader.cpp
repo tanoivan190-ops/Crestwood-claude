@@ -592,9 +592,7 @@ bool SouthModelLoader::PreloadBodies() {
     // [fix] AVANT : nouvel essai toutes les 1,5 s SANS FIN, et chaque essai bloquait le thread de rendu
     // 2 x 3 s (TryLoadModel) -> jeu fige puis plantage du pilote graphique. MAINTENANT : non bloquant,
     // 20 essais maximum (~30 s), puis abandon propre (les objets d'origine restent).
-    // [31/10] LSPD (1862) et JBL (2226) de l'APK RETIRES a la demande d'Anzo (plantages au chargement).
-    // Plus aucun modele d'objet n'est remplace : on ne touche plus au streaming au demarrage.
-    return true;
+    // [18/12] seuls 2 petits objets portes sur le corps (sac livreur, gilet) sont remplaces ; LSPD / JBL restent retires.
     static bool s_done = false;
     static uint32_t s_next = 0;
     static int s_tries = 0;
@@ -618,8 +616,8 @@ bool SouthModelLoader::PreloadBodies() {
 namespace {
 struct CwObjModel { int id; const char* asset; float drawDist; };
 const CwObjModel kCwObjModels[] = {
-    { 1862, "lspd", 1000.0f },   // LSPD Unity Station (Atlas Studio)
-    { 2226, "jbl", 150.0f },     // enceinte JBL (objet de l'inventaire)
+    { 3026, "sac_livreur", 150.0f },   // sac de livreur carre rouge (objet porte sur le dos)
+    { 1242, "gilet_pb", 150.0f },      // gilet pare-balles bombe (objet porte sur le torse)
 };
 std::unordered_map<int, bool> s_objDone;
 

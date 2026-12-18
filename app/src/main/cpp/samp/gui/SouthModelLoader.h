@@ -27,6 +27,8 @@ public:
 
     // appele par main.cpp : plus aucun remplacement de modele (LSPD / JBL MTA retires le 31/10)
     static bool PreloadBodies();
+    static bool ReplaceObjectModel(int modelId, const char* asset, float drawDist, std::string& err);
+    static bool PreloadObjects();
 
     // Absolute skin asset directory for a model id (may not exist yet).
     static bool GetSkinDir(int modelId, char* out, size_t outSize);

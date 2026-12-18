@@ -8984,7 +8984,7 @@ stock Entry_LoadDB()
 //  Avec modeles 3D personnalises (MAP_MODELES_DATA 1 SEULEMENT apres la mise a jour de la data, voir
 //  LISEZMOI_MAPPINGS.txt) : Banque Atlas (588,-1530), Mecano MTA (836,-1743), Concession SF (-1914,274).
 // ============================================================
-#define MAP_REMOVE_BUILDINGS  1           // [v13] 1 = les mappings retirent les objets du jeu qu'ils remplacent (City Hall, hotel, police...)
+#define MAP_REMOVE_BUILDINGS  0           // [v13] 1 = les mappings retirent les objets du jeu qu'ils remplacent (City Hall, hotel, police...)
 #define MAP_MODELES_DATA      0           // 1 = la data contient les modeles DFF/TXD/COL du dossier DATA_MAPPINGS
 new g_MapData;                              // [v21] 1 si MAP_MODELES_DATA ou scriptfiles/mappings/data_ok.txt (commande staff /mapdata on)
 
@@ -16398,39 +16398,39 @@ stock MapObj_OnInit()
 {
 	// une zone de streaming par mapping
 	// [v13] chaque mapping est enregistre (nom + point d'arrivee) pour le panneau /mappings
-	MapReg_Begin("Mecanicien de Los Santos");   MapObj_Mechanic(); MapReg_End();
-	MapReg_Begin("Centre de reeducation");      MapObj_Hospital(); MapReg_End();
-	MapReg_Begin("Base de Verdant Meadows");    MapObj_Base();     MapReg_End();
-	MapReg_Begin("Armurerie (interieur)");      MapObj_Armory();   MapReg_End();
-	MapReg_Begin("Studio Crestwood News");      MapObj_News();     MapReg_End();
-	MapReg_Begin("Mairie (City Hall)");         MapObj_CityHall(); MapReg_End();
+	//[v23ao] MapReg_Begin("Mecanicien de Los Santos");   MapObj_Mechanic(); MapReg_End();
+	//[v23ao] MapReg_Begin("Centre de reeducation");      MapObj_Hospital(); MapReg_End();
+	//[v23ao] MapReg_Begin("Base de Verdant Meadows");    MapObj_Base();     MapReg_End();
+	//[v23ao] MapReg_Begin("Armurerie (interieur)");      MapObj_Armory();   MapReg_End();
+	//[v23ao] MapReg_Begin("Studio Crestwood News");      MapObj_News();     MapReg_End();
+	//[v23ao] MapReg_Begin("Mairie (City Hall)");         MapObj_CityHall(); MapReg_End();
 	// mappings importes
-	MapReg_Begin("Hotel");                      MapImp_Hotel();          MapReg_End();
-	MapReg_Begin("Armee LS");                   MapImp_ArmeeLS();        MapReg_End();
+	//[v23ao] MapReg_Begin("Hotel");                      MapImp_Hotel();          MapReg_End();
+	//[v23ao] MapReg_Begin("Armee LS");                   MapImp_ArmeeLS();        MapReg_End();
 	// LSPD (Unity Station) retire le 31/10 (modele APK 1862 : plantages)
 	// [v19] l'emplacement est libre : la "Station-service" (objets SA d'origine) est REACTIVEE
-	MapReg_Begin("Station-service");            MapImp_StationService(); MapReg_End();
+	//[v23ao] MapReg_Begin("Station-service");            MapImp_StationService(); MapReg_End();
 	// [v23ad] boutique modele (ciel) retiree : les boutiques reprennent les interieurs GTA d'origine
-	MapReg_Begin("Parc");                       MapImp_Parc();           MapReg_End();
-	MapReg_Begin("Banque LS");                  MapImp_BanqueLS();       MapReg_End();
-	MapReg_Begin("Place du spawn");             MapImp_SpawnPlace();     MapReg_End();
-	MapReg_Begin("Samsung Shop");               MapImp_SamsungShop();    MapReg_End();
-	MapReg_Begin("Paquebot");                   MapImp_Paquebot();       MapReg_End();
-	MapReg_Begin("Bureau Glenpark");            MapImp_BureauGlenpark(); MapReg_End();
-	MapReg_Begin("Mini-banque");                MapImp_MiniBanque();     MapReg_End();
-	MapReg_Begin("Cyber cafe");                 MapImp_CyberCafe();      MapReg_End();
+	//[v23ao] MapReg_Begin("Parc");                       MapImp_Parc();           MapReg_End();
+	//[v23ao] MapReg_Begin("Banque LS");                  MapImp_BanqueLS();       MapReg_End();
+	//[v23ao] MapReg_Begin("Place du spawn");             MapImp_SpawnPlace();     MapReg_End();
+	//[v23ao] MapReg_Begin("Samsung Shop");               MapImp_SamsungShop();    MapReg_End();
+	//[v23ao] MapReg_Begin("Paquebot");                   MapImp_Paquebot();       MapReg_End();
+	//[v23ao] MapReg_Begin("Bureau Glenpark");            MapImp_BureauGlenpark(); MapReg_End();
+	//[v23ao] MapReg_Begin("Mini-banque");                MapImp_MiniBanque();     MapReg_End();
+	//[v23ao] MapReg_Begin("Cyber cafe");                 MapImp_CyberCafe();      MapReg_End();
 	// [v23ae] mapping "Station Idlewood" retire (modeles absents du jeu) : la station GTA d'origine reste
 	//MapReg_Begin("Station Idlewood");           MapImp_IdlewoodGST();    MapReg_End();   // [v23r] reactivee avec ses 12 retraits
 	// [v21] plus besoin de recompiler : /mapdata on (staff) cree scriptfiles/mappings/data_ok.txt, actif au redemarrage
 	g_MapData = MapData_Next();
 	if (g_MapData)
 	{
-		MapReg_Begin("Banque Atlas");               MapImp_BanqueAtlas();    MapReg_End();
-		MapReg_Begin("Mecano MTA");                 MapImp_MecanoMTA();      MapReg_End();
-		MapReg_Begin("Concession SF");              MapImp_ConcessionSF();   MapReg_End();
+		//[v23ao] MapReg_Begin("Banque Atlas");               MapImp_BanqueAtlas();    MapReg_End();
+		//[v23ao] MapReg_Begin("Mecano MTA");                 MapImp_MecanoMTA();      MapReg_End();
+		//[v23ao] MapReg_Begin("Concession SF");              MapImp_ConcessionSF();   MapReg_End();
 	}
 	printf("[MAPPINGS] Modeles personnalises (Banque Atlas, Mecano, Concession SF) : %s", g_MapData ? ("ACTIFS") : ("en attente de la data (/mapdata on)"));
-	MapHopital_OnInit();        // [v24]
+	//[v23ao] MapHopital_OnInit();        // [v24]
 	// [v23] DESACTIVE : maps importees (liste.txt, mta_*.map, lspd...) - decor qui disparaissait
 	// MapFile_LoadAll();
 	Ms_OnInit();
@@ -16452,7 +16452,7 @@ stock MapObj_OnConnect(playerid)
 	MapHopital_OnConnect(playerid);   // [v24] hopital EMS
 	// MapFile_RemoveBuildings(playerid);   // [v23] desactive (maps importees)
 #endif
-	MapImp_RemoveIdlewood(playerid);   // [v23r] retrait des 12 elements d'origine de la station (comme le fichier de ton dev)
+	//[v23ao] MapImp_RemoveIdlewood(playerid);   // [v23r] retrait des 12 elements d'origine de la station (comme le fichier de ton dev)
 	return 1;
 }
 

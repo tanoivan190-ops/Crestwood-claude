@@ -168,6 +168,14 @@ def d_gilet():
     return f, b
 
 
+def d_tshirt_police():
+    f, b = Canvas(), Canvas()
+    f.text(0.095, 0.47, 'POLICE', WHITE, 0.034)
+    f.rect(0.055, 0.50, 0.075, 0.515, WHITE)
+    b.text(0.0, 0.38, 'POLICE', WHITE, 0.085)
+    return f, b
+
+
 def d_parade(variant):
     f, b = Canvas(), Canvas()
     epaulettes(f, GOLD, fringe=(variant == 3)); epaulettes(b, GOLD, fringe=(variant == 3))
@@ -242,7 +250,7 @@ DESIGNS = {
     # nom : (corps de base (numero d'habit manches longues), teinte, dessin)
     'cw_haut_homme_1': PH('chemise_longue.jpg', 73),
     'cw_haut_homme_2': PH('chemise_courte.jpg', 0),
-    'cw_haut_homme_3': (0, (30, 30, 32), d_gilet),
+    'cw_haut_homme_3': (0, (28, 28, 30), d_tshirt_police),
     'cw_haut_homme_4': PH('parade_1.jpg', 73),
     'cw_haut_homme_5': PH('parade_2.jpg', 73),
     'cw_haut_homme_6': PH('parade_3.jpg', 73),

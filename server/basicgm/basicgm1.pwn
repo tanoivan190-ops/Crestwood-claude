@@ -25346,6 +25346,8 @@ public OnPlayerRequestClass(playerid, classid)
 public OnPlayerConnect(playerid)
 {
 	Worn_OnConnect(playerid);   // [v23ap]
+	// [v23aq] retrait du modele GTA SA d'origine 4508 (cuntw_roadblock04ld) pour le mapping perso : 1 seul exemplaire dans le monde
+	Cw_RealRemove(playerid, 4508, -953.8828, -271.2031, 38.4219, 10.0);
 	Auth_OnConnect(playerid);
 	Admin_OnConnect(playerid);
 	Inv_OnPlayerReset(playerid);

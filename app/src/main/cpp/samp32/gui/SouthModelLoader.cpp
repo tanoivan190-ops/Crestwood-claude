@@ -588,6 +588,7 @@ void SouthModelLoader::Shutdown() {
 #include "game/BrlTextureShader.h"
 #include "game/game.h"
 
+void CwShowObjReport();   // defini plus bas (rapport du chargement des objets 3D)
 bool SouthModelLoader::PreloadBodies() {
     // [fix] AVANT : nouvel essai toutes les 1,5 s SANS FIN, et chaque essai bloquait le thread de rendu
     // 2 x 3 s (TryLoadModel) -> jeu fige puis plantage du pilote graphique. MAINTENANT : non bloquant,
@@ -596,7 +597,16 @@ bool SouthModelLoader::PreloadBodies() {
     static bool s_done = false;
     static uint32_t s_next = 0;
     static int s_tries = 0;
-    if (s_done) return true;
+    if (s_done) {
+        // [diag] rappel dans le chat (3 fois, toutes les 25 s) du resultat du chargement des modeles 3D
+        static int s_shown = 0; static uint32_t s_nextShow = 0;
+        const uint32_t t = GetTickCount();
+        if (s_shown < 3 && t >= s_nextShow && pJavaWrapper) {
+            s_nextShow = t + 25000; ++s_shown;
+            CwShowObjReport();
+        }
+        return true;
+    }
     const uint32_t now = GetTickCount();
     if (now < s_next) return false;
     s_next = now + 1500;
@@ -620,6 +630,7 @@ const CwObjModel kCwObjModels[] = {
     { 1242, "gilet_pb", 150.0f },      // gilet pare-balles bombe (objet porte sur le torse)
 };
 std::unordered_map<int, bool> s_objDone;
+std::unordered_map<int, std::string> s_objReport;   // dernier resultat par modele (affiche dans le chat pour le diagnostic)
 
 bool PrepareAssetDir(const char* asset, char* out, size_t outSize) {
     if (!pJavaWrapper || !javaVM || !asset || !out) return false;
@@ -744,6 +755,11 @@ bool SouthModelLoader::ReplaceObjectModel(int modelId, const char* asset, float 
              texOk, texWanted, colOk ? "ok" : colErr.c_str());
     err = msg;
     return true;
+}
+
+void CwShowObjReport() {
+    if (!pJavaWrapper) return;
+    for (const auto& kv : s_objReport) pJavaWrapper->HudChatMessage("", std::string("[Modeles 3D] ") + kv.second, 0xFFD400);
 }
 
 bool SouthModelLoader::PreloadObjects() {
